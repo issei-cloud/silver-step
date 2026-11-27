@@ -421,6 +421,39 @@ pre.code .l::before{counter-increment:ln;content:counter(ln);display:inline-bloc
 .trscore{font:800 .85rem var(--f-mono);color:var(--ok);background:var(--ok-soft);border-radius:999px;padding:2px 10px;flex:0 0 auto}
 .var b s{color:var(--muted);font-weight:600;font-size:.8rem;text-decoration-thickness:2px}
 .var b em{font-style:normal;color:var(--muted);font-size:.75rem;margin:0 3px}
+/* なりきりCPU（40本版） */
+.trcard.big{width:100%;padding:12px 14px;border-color:var(--cta)}
+.trcard.big b{font-size:1.05rem}
+.trcard.done3{background:var(--xp-soft)}
+.trmeta{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:2px}
+.lvtag{display:inline-flex;align-items:center;gap:2px;font:700 .64rem var(--f-display);color:var(--muted)}
+.lvtag i{width:6px;height:6px;border-radius:50%;background:var(--line);display:inline-block}
+.lvtag.l1 i.on{background:var(--ok)}.lvtag.l2 i.on{background:var(--xp)}.lvtag.l3 i.on{background:var(--cta)}
+.lvtag i:last-of-type{margin-right:3px}
+.taptag{font:700 .62rem var(--f-display);color:var(--find);background:var(--find-soft);border-radius:999px;padding:0 7px}
+.trbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.trbtns .btn{font-size:.85rem;padding:10px 6px}
+.chprog{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}
+.chprog button{border:none;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column-reverse;align-items:center;gap:3px;font:700 .68rem var(--f-display);color:var(--muted)}
+.chprog i{display:flex;align-items:flex-end;width:100%;height:34px;border-radius:8px;background:var(--line);overflow:hidden}
+.chprog i b{display:block;width:100%;background:var(--xp);border-radius:8px 8px 0 0;min-height:0}
+.memo{background:var(--brand-soft);border-color:transparent}
+.memo h3{display:flex;align-items:center;gap:6px;color:var(--brand)}
+.memo h3 svg{width:20px;height:20px}
+.memo p{margin:0;font:700 .95rem/1.7 var(--f-display)}
+.trcode button.l{display:block;width:100%;box-sizing:border-box;border:0;border-left:4px solid transparent;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;padding:2px 0;margin:0;white-space:pre;border-radius:0 6px 6px 0}
+.trcode.tapping{outline:2.5px dashed var(--find);outline-offset:3px;animation:tapglow 1.6s ease-in-out infinite}
+@keyframes tapglow{50%{outline-color:transparent}}
+.trcode.tapping button.l:hover,.trcode.tapping button.l:focus-visible{background:var(--find-soft)}
+.trcode.tapping button.l:active{background:var(--find-soft);transform:scale(.99)}
+.trcode .l.right{background:var(--ok-soft);border-left-color:var(--ok);font-weight:700}
+.trcode .l.wrong{background:var(--cta-soft);border-left-color:var(--cta);text-decoration:line-through;text-decoration-color:var(--cta)}
+.trcode .l.right::before{content:"✓";color:var(--ok);opacity:1}
+.trcode .l.wrong::before{content:"✗";color:var(--cta);opacity:1}
+.tapq{margin:0}
+.taphint{display:flex;gap:6px;align-items:center;margin:0;font-size:.82rem;color:var(--find)}
+.taphint svg{width:18px;height:18px;flex:0 0 auto}
+@media (prefers-reduced-motion: reduce){.trcode.tapping{animation:none}}
 </style>
 </head>
 <body>
@@ -6178,8 +6211,8 @@ function paintTimer(){
 /* ============ 描画 ============ */
 function render(){
   const a = document.getElementById('app');
-  a.innerHTML = ({home:homeHTML, pick:pickHTML, play:playHTML, result:resultHTML, note:noteHTML, stats:statsHTML, today:todayHTML, examIntro:examIntroHTML, exam:examHTML, examResult:examResultHTML, fun:funHTML, sprint:sprintHTML, trace:traceHTML})[view]();
-  const tab = {home:'home', today:'home', examIntro:'pick', examResult:'pick', pick:'pick', play:'pick', result:'pick', note:'note', stats:'stats', fun:'fun', sprint:'fun', trace:'fun'}[view];
+  a.innerHTML = ({home:homeHTML, pick:pickHTML, play:playHTML, result:resultHTML, note:noteHTML, stats:statsHTML, today:todayHTML, examIntro:examIntroHTML, exam:examHTML, examResult:examResultHTML, fun:funHTML, sprint:sprintHTML, trace:traceHTML, traces:tracesHTML})[view]();
+  const tab = {home:'home', today:'home', examIntro:'pick', examResult:'pick', pick:'pick', play:'pick', result:'pick', note:'note', stats:'stats', fun:'fun', sprint:'fun', trace:'fun', traces:'fun'}[view];
   const nb = (k, label, icon, badge) => '<button class="navb" data-go="' + k + '"' + (tab === k ? ' aria-current="page"' : '') + '>' + icon + label + (badge ? '<span class="badge">' + badge + '</span>' : '') + '</button>';
   document.getElementById('nav').innerHTML = nb('home','ホーム',I.home) + nb('pick','学ぶ',I.learn) + nb('fun','あそぶ',I.game) + nb('note','ノート',I.book, P.found.length || '') + nb('stats','記録',I.chart);
   document.querySelector('.nav').hidden = view === 'play' || view === 'exam' || view === 'sprint' || view === 'trace';
@@ -6642,7 +6675,80 @@ const OX = [
 [0,'try と finally の両方に return があると、try の値が返る','finally の return が勝つ。',7],
 [1,'オーバーライドで、親より広いチェック例外は throws できない','狭くするか、なくすのは OK。',7],
 [1,'int を 0 で割ると ArithmeticException','double の 0.0 割りは例外ではなく Infinity。',7],
-[1,'e.getMessage() で、例外を作ったときのメッセージがわかる','new Exception("x") なら "x"。',7]
+[1,'e.getMessage() で、例外を作ったときのメッセージがわかる','new Exception("x") なら "x"。',7],
+[1,'javac で作られる .class ファイルの中身はバイトコード','JVM が読むための中間の形。',1],
+[0,'Java のプログラムは、OS ごとにソースを書き直す必要がある','JVM が OS の違いを吸収してくれる。',1],
+[1,'package を書かないクラスは「無名パッケージ」に入る','練習用の小さなプログラムでよく使う。',1],
+[0,'import 文は1つのファイルに1行しか書けない','何行でも書ける。',1],
+[1,'import java.util.ArrayList; のように1つだけ指定して import できる','* で全部、名前で1つずつ、どちらも OK。',1],
+[0,'java.lang パッケージは import java.lang.*; と書かないと使えない','java.lang は自動で import される。',1],
+[1,'main は static なので、インスタンスを作らずに JVM から呼ばれる','だから static が必要。',1],
+[1,'1つのファイルに、public でないクラスはいくつ書いてもよい','public は1つまで、それ以外は自由。',1],
+[1,'System.out.println は表示したあと改行する','print は改行しない。',1],
+[0,'Java は大文字と小文字を区別しない','Main と main は別物。区別する。',1],
+[1,'int の最大値に 1 を足すと、マイナスの値に回り込む','オーバーフロー。エラーにはならない。',2],
+[0,'char c = "A"; はコンパイルできる','"A" は String。char は \'A\'。',2],
+[1,'String s = null; の s を println すると null と表示される','表示するだけなら例外にならない。',2],
+[0,'"Java".length は 4','String は length()。カッコが必要。',2],
+[1,'"a,b,c".split(",") の要素数は 3',', で区切って3つ。',2],
+[1,'"Hello".contains("ell") は true','一部分を含んでいれば true。',2],
+[0,'"Java".replace("a", "o") で、元の文字列も "Jovo" に変わる','String は不変。新しい文字列が返るだけ。',2],
+[1,'"abc".compareTo("abd") はマイナスの値','辞書順で前なら負、同じなら 0。',2],
+[1,'StringBuilder の reverse は自分自身を逆にする','戻り値も同じ StringBuilder。',2],
+[0,'var list = new ArrayList<>(); の要素の型は String になる','何も指定しないと Object になる。',2],
+[1,'Integer.valueOf("12") は Integer 型の 12 を返す','parseInt は int を返す。',2],
+[0,'"" + null はコンパイルエラー','"null" という文字列になる。',2],
+[1,'10 / 3 は 3、10 % 3 は 1','int どうしは切り捨て、% は余り。',3],
+[0,'-7 % 3 は 2','Java では -1。答えの符号は割られる数（-7）と同じ。',3],
+[1,'int x = 5; x = x++; のあと x は 5','後置で取り出した 5 が x に入り直す。',3],
+[1,'a += b は a = (a の型) (a + b) と同じ','複合代入は自動で型を戻す。',3],
+[0,'int x なら if (x = 5) はコンパイルできる','= は代入。int は条件に使えない。',3],
+[1,'switch で同じ case の値を2回書くとコンパイルエラー','case の値は重複できない。',3],
+[0,'値を返す switch 式は、すべての場合をカバーしなくてもよい','default などで全部をカバーしないとコンパイルエラー。',3],
+[1,'1 + 2 * 3 は 7','* が + より先。',3],
+[1,'"5" + 5 * 2 は "510"','* が先に計算されて 10、それから連結。',3],
+[0,'true && false || true は false','&& が先：false || true で true。',3],
+[1,'for 文の ( ) の3つの部分は、どれも省略できる','for (;;) で無限ループ。',4],
+[0,'for (int i = 0; i < 3; i++); { … } の { } は3回実行される','for の直後の ; でループは空回り。{ } は1回だけ。',4],
+[1,'配列の長さは、作ったあとで変えられない','長さを変えたいなら ArrayList。',4],
+[0,'int[] a = new int[3]; の a[3] は 0','番号は 0〜2。a[3] は ArrayIndexOutOfBoundsException。',4],
+[1,'int[][] m = new int[2][3]; の m.length は 2','外側の配列の長さ。',4],
+[1,'拡張 for では、今何番目かの番号は使えない','番号が必要なら普通の for。',4],
+[0,'while の条件に int を書ける（0 なら false）','条件は boolean だけ。',4],
+[1,'ラベルは for や while の直前に「名前:」と書く','outer: for (…)',4],
+[1,'continue は do-while でも使える','条件チェックへ進む。',4],
+[1,'コンストラクタもオーバーロードできる','引数の違うコンストラクタを並べられる。',5],
+[0,'コンストラクタには static を付けられる','付けるとコンパイルエラー。',5],
+[1,'static メソッドの中から、同じクラスの static メソッドは名前だけで呼べる','static どうしならそのまま。',5],
+[1,'boolean のフィールドの初期値は false','int は 0、参照型は null。',5],
+[0,'String のフィールドの初期値は空文字 ""','null。',5],
+[1,'static ブロックはクラスが読み込まれたときに1回だけ動く','main より前。',5],
+[1,'new するたびに、インスタンス初期化ブロックが動く','コンストラクタの中身より先。',5],
+[0,'引数の名前だけを変えたメソッドはオーバーロードになる','見られるのは型・数・順番だけ。名前だけでは重複エラー。',5],
+[1,'f(int a, String b) と f(String b, int a) は一緒に書ける','引数の型の順番が違えば別物。',5],
+[1,'カプセル化では、フィールドを private にしてメソッド経由で使わせる','ゲッター・セッター。',5],
+[1,'子クラスは、親の private メンバーを直接使えない','継承はしても、見えない。',6],
+[0,'オーバーライドで、戻り値の型を全然違う型にしてよい','同じ型か、その子の型だけ。',6],
+[1,'@Override を付けると、オーバーライドになっていないときに教えてくれる','つづりミスをコンパイルエラーで見つけられる。',6],
+[1,'static メソッドは、オーバーライドではなく「隠蔽」になる','変数の型で決まる。',6],
+[0,'親クラス型の変数から、子クラスだけのメソッドを呼べる','呼べない。キャストが必要。',6],
+[1,'インタフェースは new できない','実装したクラスを new する。',6],
+[1,'インタフェースは、複数のインタフェースを extends できる','interface X extends A, B',6],
+[0,'抽象クラスにはコンストラクタを書けない','書ける。子を new したときに呼ばれる。',6],
+[1,'ラムダ式にできるのは、抽象メソッドが1つのインタフェース','関数型インタフェースという。',6],
+[0,'ラムダ式 (a, b) -> a + b の引数には必ず型を書く','型は省略できる（推論される）。',6],
+[1,'Supplier<String> s = () -> "hi"; の s.get() は "hi"','引数なしで値を返す。',6],
+[1,'record では、( ) に書いたものがそのままフィールドになる','record Point(int x, int y)',6],
+[1,'catch の中で、別の例外を throw してもよい','種類を変えて投げ直せる。',7],
+[0,'finally は1つの try に何個でも書ける','finally は1つだけ。',7],
+[1,'IOException はチェック例外','throws か try-catch が必要。',7],
+[1,'NumberFormatException は IllegalArgumentException の子','だから親の catch で受け止められる。',7],
+[0,'ArrayIndexOutOfBoundsException はチェック例外','RuntimeException の子（非チェック例外）。',7],
+[1,'throws に書いた例外を、そのメソッドが必ず投げるとは限らない','「投げるかもしれない」という宣言。',7],
+[0,'try-with-resources の ( ) には、どんなオブジェクトでも書ける','AutoCloseable を実装したものだけ。',7],
+[1,'例外を catch したら、そのあとの処理は普通に続く','プログラムは止まらない。',7],
+[1,'ClassCastException は、キャストに失敗したときの例外','中身の型が合わないとき。',7],
+[0,'catch (Exception e) のあとに catch (IOException e) を書ける','親が先だと子に届かないので、コンパイルエラー。',7]
 ];
 
 /* なりきりCPU：コードを1行ずつ、自分がコンピュータになって動かす
@@ -6817,8 +6923,293 @@ steps:[
 {l:5, ask:{q:'return したのに finally は動く？', o:['動く','動かない'], why:'finally は return があっても必ず動きます。'}, post:{x:2}},
 {l:6, say:'F を表示。', out:'F'},
 {l:10, ask:{q:'f() が返すのは？', o:['1','2'], why:'控えておいた 1 が返ります。x を 2 にしても、返す値は変わりません。'}, post:{x:null, '返す値':null}, out:'1'},
-{l:10, ask:{q:'画面の表示ぜんぶは？', o:['F1','1F','F2'], why:'f() の中で F、戻ってきた 1 を表示。'}}]}
-].sort((a, b) => a.ch - b.ch);
+{l:10, ask:{q:'画面の表示ぜんぶは？', o:['F1','1F','F2'], why:'f() の中で F、戻ってきた 1 を表示。'}}]},
+
+{id:'t16', ch:1, lv:1, title:'args は文字列', sub:'数字に見えても "3" は文字列', memo:'args の中身はいつも String。数として使うなら Integer.parseInt で変換する。', expect:'34\n7', code:[
+'// java Main 3 4','public static void main(String[] args) {','    System.out.println(args[0] + args[1]);','    int a = Integer.parseInt(args[0]);','    int b = Integer.parseInt(args[1]);','    System.out.println(a + b);','}'],
+steps:[
+{l:0, say:'コマンドは java Main 3 4。うしろの 3 と 4 が args に入ります。', pre:{args:'{"3","4"}'}},
+{l:2, ask:{q:'args[0] + args[1] の結果は？', o:['"34"（つなげる）','7（足し算）'], why:'args の中身は String。String + String はつなげるだけ。'}, out:'34\n'},
+{l:3, say:'Integer.parseInt で、文字列 "3" を数値の 3 に変換します。', pre:{a:3}},
+{l:4, say:'同じく "4" を 4 に。', pre:{b:4}},
+{l:5, ask:{q:'a + b の表示は？', o:['7','34','"7"'], why:'どちらも int なので足し算。'}, out:'7'}]},
+
+{id:'t17', ch:1, lv:1, title:'main から始まる', sub:'呼んだら飛んで、終わったら戻る', memo:'プログラムは main から。メソッドを呼ぶとその中へジャンプし、終わると呼んだ行の次へ戻る。', expect:'Start Hi End', code:[
+'public class Main {','    static void hello() {','        System.out.print("Hi ");','    }','    public static void main(String[] args) {','        System.out.print("Start ");','        hello();','        System.out.print("End");','    }','}'],
+steps:[
+{l:0, ask:{q:'プログラムが最初に実行するのはどこ？ コードの行をタップ', line:[4,5], why:'入口は main メソッド。上に書いてある hello から始まるわけではありません。'}},
+{l:5, say:'Start を表示。', out:'Start '},
+{l:6, ask:{q:'hello() を呼ぶと、次に実行されるのは？ 行をタップ', line:[2,1], why:'hello の中身（print の行）へジャンプします。'}},
+{l:2, say:'Hi を表示。', out:'Hi '},
+{l:3, ask:{q:'hello が終わったら、次はどの行？ 行をタップ', line:[7], why:'呼んだ行（hello();）の次の行へ戻ります。'}},
+{l:7, say:'End を表示。', out:'End'},
+{l:8, ask:{q:'画面の表示ぜんぶは？', o:['Start Hi End','Hi Start End','Start End Hi'], why:'main → hello → main の順番。'}}]},
+
+{id:'t18', ch:2, lv:1, title:'indexOf と substring', sub:'文字の番号で切り取る', memo:'番号は 0 から。substring(a, b) は a から b の手前まで。', expect:'LVE6', code:[
+'String s = "silver";','int i = s.indexOf("l");','String t = s.substring(i, i + 3);','System.out.println(t.toUpperCase() + s.length());'],
+steps:[
+{l:0, say:'s に "silver"。番号は s=0 i=1 l=2 v=3 e=4 r=5。', pre:{s:'"silver"'}},
+{l:1, ask:{q:'indexOf("l") は？', o:['2','3','1'], why:'l は 0 から数えて 2 番目。'}, post:{i:2}},
+{l:2, ask:{q:'substring(2, 5) は？', o:['"lve"','"lver"','"ilv"'], why:'2 から、5 の手前（4）まで。l・v・e。'}, post:{t:'"lve"'}},
+{l:3, ask:{q:'表示は？', o:['LVE6','lve6','LVE5'], why:'toUpperCase で大文字に。length() は 6 文字。'}, out:'LVE6'}]},
+
+{id:'t19', ch:2, lv:2, title:'割り算と型', sub:'キャストはどこにかかる？', memo:'int ÷ int は先に切り捨て。小数にしたいなら、割る前に (double) を付ける。', expect:'3.0 3.5', code:[
+'int a = 7;','int b = 2;','double d = a / b;','double e = (double) a / b;','System.out.println(d + " " + e);'],
+steps:[
+{l:0, say:'a に 7。', pre:{a:7}},
+{l:1, say:'b に 2。', pre:{b:2}},
+{l:2, ask:{q:'右側の a / b を先に計算すると？', o:['3（int どうしなので切り捨て）','3.5'], why:'int ÷ int は int。小数点以下は捨てられます。'}},
+{l:2, ask:{q:'それを double の d に入れると？', o:['3.0','3.5','3'], why:'3 が double に変換されて 3.0。消えた .5 は戻りません。'}, post:{d:'3.0'}},
+{l:3, ask:{q:'(double) a / b は？', o:['3.5','3.0'], why:'先に a を 7.0 にしてから割るので、double の割り算で 3.5。'}, post:{e:'3.5'}},
+{l:4, ask:{q:'表示は？', o:['3.0 3.5','3.5 3.5','3 3.5'], why:'d は 3.0、e は 3.5。'}, out:'3.0 3.5'}]},
+
+{id:'t20', ch:2, lv:2, title:'delete と replace', sub:'StringBuilder の範囲指定', memo:'delete(a, b) も replace(a, b, s) も「a から b の手前まで」。', expect:'xyEF4', code:[
+'var sb = new StringBuilder("ABCDEF");','sb.delete(1, 3);','sb.replace(0, 2, "xy");','sb.append(sb.length());','System.out.println(sb);'],
+steps:[
+{l:0, say:'番号は A=0 B=1 C=2 D=3 E=4 F=5。', pre:{sb:'"ABCDEF"'}},
+{l:1, ask:{q:'delete(1, 3) のあと sb は？', o:['"ADEF"','"AEF"','"ABEF"'], why:'1 から 3 の手前（2）まで、B と C を消します。'}, post:{sb:'"ADEF"'}},
+{l:2, ask:{q:'replace(0, 2, "xy") のあと sb は？', o:['"xyEF"','"xyDEF"','"xyADEF"'], why:'0 から 2 の手前まで（A と D）を "xy" に置きかえ。'}, post:{sb:'"xyEF"'}},
+{l:3, ask:{q:'append(sb.length()) のあと sb は？', o:['"xyEF4"','"xyEF6"','"xyEF"'], why:'今の長さは 4。数字の 4 が付け足されます。'}, post:{sb:'"xyEF4"'}},
+{l:4, say:'sb を表示。', out:'xyEF4'}]},
+
+{id:'t22', ch:3, lv:2, title:'短絡評価で ++ が消える', sub:'&&・||・| の違い', memo:'&& は左が false、|| は左が true なら右を実行しない。| と & は必ず両方実行。', expect:'1', code:[
+'int x = 0;','if (x > 0 && ++x > 0) { }','if (x == 0 || ++x > 0) { }','if (x == 0 | ++x > 0) { }','System.out.println(x);'],
+steps:[
+{l:0, say:'x に 0。', pre:{x:0}},
+{l:1, ask:{q:'x > 0 は false。右の ++x は実行される？', o:['されない','される'], why:'&& は左が false なら答えが false に決まるので、右は見ません。'}},
+{l:2, ask:{q:'x == 0 は true。右の ++x は実行される？', o:['されない','される'], why:'|| は左が true なら答えが true に決まるので、右は見ません。'}},
+{l:3, ask:{q:'| （1本）の場合、右の ++x は？', o:['実行される','実行されない'], why:'| と & は短絡しません。両方とも必ず実行。'}, post:{x:1}},
+{l:4, ask:{q:'表示は？', o:['1','0','3'], why:'++x が実行されたのは | の行だけ。'}, out:'1'}]},
+
+{id:'t23', ch:3, lv:1, title:'else if の順番', sub:'最初に true になったところだけ', memo:'if〜else if は上から順に調べて、最初に true になった1か所だけを実行する。', expect:'C', code:[
+'int score = 75;','if (score >= 60) {','    System.out.print("C");','} else if (score >= 70) {','    System.out.print("B");','} else {','    System.out.print("D");','}'],
+steps:[
+{l:0, say:'score は 75。', pre:{score:75}},
+{l:1, ask:{q:'score >= 60 は？', o:['true','false'], why:'75 は 60 以上。'}},
+{l:2, say:'C を表示。', out:'C'},
+{l:3, ask:{q:'次に score >= 70 も調べる？', o:['調べない（もう終わり）','調べる'], why:'if〜else if は、最初に true になった1か所だけ。70 以上でも B は出ません。'}},
+{l:7, ask:{q:'画面の表示は？', o:['C','CB','B'], why:'上の条件ほど先に調べられます。順番が大事。'}}]},
+
+{id:'t24', ch:3, lv:2, title:'三項演算子のつながり', sub:'?: を上から順に', memo:'a ? b : c は「a なら b、ちがえば c」。つながっていても上から1つずつ。', expect:'Buzz', code:[
+'int n = 10;','String s = n % 15 == 0 ? "FizzBuzz"','        : n % 3 == 0 ? "Fizz"','        : n % 5 == 0 ? "Buzz" : "" + n;','System.out.println(s);'],
+steps:[
+{l:0, say:'n は 10。', pre:{n:10}},
+{l:1, ask:{q:'10 % 15 == 0 は？', o:['false（次の ? へ）','true'], why:'10 ÷ 15 の余りは 10。'}},
+{l:2, ask:{q:'10 % 3 == 0 は？', o:['false（次の ? へ）','true'], why:'10 ÷ 3 の余りは 1。'}},
+{l:3, ask:{q:'10 % 5 == 0 は？', o:['true → "Buzz"','false → "10"'], why:'10 ÷ 5 の余りは 0。'}, post:{s:'"Buzz"'}},
+{l:4, say:'s を表示。', out:'Buzz'}]},
+
+{id:'t21', ch:4, lv:2, title:'配列のコピーと共有', sub:'= は同じ配列、clone は別の配列', memo:'配列を = で代入すると同じ配列を共有する。別物にしたいときは clone()。', expect:'9 2', code:[
+'int[] a = {1, 2, 3};','int[] b = a;','b[0] = 9;','int[] c = a.clone();','c[1] = 8;','System.out.println(a[0] + " " + a[1]);'],
+steps:[
+{l:0, say:'配列 a を作ります。', pre:{a:'[1, 2, 3]'}},
+{l:1, ask:{q:'int[] b = a; で b は？', o:['a と同じ配列を指す','a のコピー（別の配列）'], why:'配列の変数は「場所」を覚えるだけ。同じ配列を2つの名前で呼んでいます。'}, post:{b:'（a と同じ）'}},
+{l:2, ask:{q:'b[0] = 9 のあと、a は？', o:['[9, 2, 3]','[1, 2, 3]'], why:'同じ配列なので、a から見ても変わっています。'}, post:{a:'[9, 2, 3]'}},
+{l:3, say:'clone() は中身をコピーした「別の配列」を作ります。', pre:{c:'[9, 2, 3]'}},
+{l:4, ask:{q:'c[1] = 8 のあと、a は？', o:['[9, 2, 3]（変わらない）','[9, 8, 3]'], why:'c は別の配列なので、a には影響しません。'}, post:{c:'[9, 8, 3]'}},
+{l:5, ask:{q:'表示は？', o:['9 2','1 2','9 8'], why:'a[0] は b 経由で 9 に、a[1] は 2 のまま。'}, out:'9 2'}]},
+
+{id:'t25', ch:4, lv:3, title:'continue と break のまざったループ', sub:'どこへ跳ぶか', memo:'continue は条件チェックへ、break はループの外へ跳ぶ。', expect:'9', code:[
+'int i = 0, sum = 0;','while (i < 10) {','    i++;','    if (i % 3 != 0) continue;','    if (i > 7) break;','    sum += i;','}','System.out.println(sum);'],
+steps:[
+{l:0, say:'i と sum を 0 に。', pre:{i:0, sum:0}},
+{l:2, say:'i < 10 なので中へ。i++ で i = 1。', pre:{i:1}},
+{l:3, ask:{q:'1 % 3 != 0 は true。continue で、次はどの行？ 行をタップ', line:[1], why:'continue は「今回の残りを飛ばして」ループの条件チェックへ戻ります。'}},
+{l:3, say:'i = 2 も同じく continue。i = 3 になりました。3 % 3 は 0 なので continue しません。', pre:{i:3}},
+{l:4, ask:{q:'3 > 7 は？', o:['false（次の行へ）','true（break）'], why:'まだ 7 以下。'}},
+{l:5, ask:{q:'sum += i のあと sum は？', o:['3','1','6'], why:'0 + 3 = 3'}, post:{sum:3}},
+{l:5, say:'i = 4, 5 は continue。i = 6 で sum に足します。', pre:{i:6}, ask:{q:'sum は？', o:['9','6','12'], why:'3 + 6 = 9'}, post:{sum:9}},
+{l:3, say:'i = 7, 8 は 3 で割り切れないので continue。i = 9 へ。', pre:{i:9}},
+{l:4, ask:{q:'9 > 7 で break。次はどの行？ 行をタップ', line:[7], why:'break はループの外、つまり } のあとの行へ。'}},
+{l:7, ask:{q:'表示は？', o:['9','18','3'], why:'足されたのは 3 と 6 だけ。9 は break で足されませんでした。'}, out:'9'}]},
+
+{id:'t26', ch:4, lv:2, title:'二重ループのかけ算', sub:'内側が全部まわってから外側', memo:'外側1回につき、内側は最初から最後まで全部まわる。', expect:'123/246/', code:[
+'for (int i = 1; i <= 2; i++) {','    for (int j = 1; j <= 3; j++) {','        System.out.print(i * j);','    }','    System.out.print("/");','}'],
+steps:[
+{l:0, say:'外側 i = 1。', pre:{i:1}},
+{l:1, say:'内側 j = 1。', pre:{j:1}},
+{l:2, say:'1 × 1 = 1 を表示。', out:'1'},
+{l:2, pre:{j:2}, ask:{q:'j = 2 のとき表示されるのは？', o:['2','3','12'], why:'i × j = 1 × 2 = 2。'}, out:'2'},
+{l:2, say:'j = 3。3 を表示。', pre:{j:3}, out:'3'},
+{l:1, pre:{j:4}, ask:{q:'j++ で j = 4。次はどうなる？', o:['内側が終わって / を表示','外側の i++ へ直接','j = 1 に戻る'], why:'j <= 3 が false で内側が終わる。そのあと外側の続きの print("/")。'}},
+{l:4, say:'/ を表示。', pre:{j:null}, out:'/'},
+{l:1, pre:{i:2, j:1}, ask:{q:'i = 2 になった。内側の j はいくつから？', o:['1（最初から）','4（続きから）'], why:'内側の for は、外側が1回まわるたびに最初からやり直します。'}},
+{l:2, ask:{q:'i = 2 の内側で表示される3つは？', o:['246','123','234'], why:'2×1、2×2、2×3。'}, out:'246'},
+{l:4, say:'/ を表示して、i = 3 で外側も終わり。', pre:{j:null}, out:'/'},
+{l:5, pre:{i:null}, ask:{q:'画面の表示ぜんぶは？', o:['123/246/','12/24/36/','123246//'], why:'内側3回 → / を、外側2回くり返し。'}}]},
+
+{id:'t27', ch:4, lv:2, title:'do-while と ++n', sub:'まず実行、あとで判定', memo:'do-while は最初に1回実行してから条件を見る。++n は増やしてから比べる。', expect:'012', code:[
+'int n = 0;','do {','    System.out.print(n);','} while (++n < 3);'],
+steps:[
+{l:0, say:'n に 0。', pre:{n:0}},
+{l:2, ask:{q:'条件を調べる前に、まず表示する？', o:['する（do-while は先に実行）','しない'], why:'do-while は中身を先に1回実行します。'}, out:'0'},
+{l:3, ask:{q:'++n < 3 で比べる値は？', o:['1','0'], why:'前置なので先に増やして 1。1 < 3 は true。'}, post:{n:1}},
+{l:2, say:'1 を表示。', out:'1'},
+{l:3, say:'++n で 2。2 < 3 で true。', pre:{n:2}},
+{l:2, say:'2 を表示。', out:'2'},
+{l:3, ask:{q:'++n で n = 3。3 < 3 は？', o:['false（終わり）','true'], why:'3 は 3 より小さくありません。'}, post:{n:3}},
+{l:3, ask:{q:'画面の表示は？', o:['012','123','0123'], why:'0 は do で先に表示、3 は条件で止まって表示されません。'}}]},
+
+{id:'t28', ch:4, lv:1, title:'最大値をさがす', sub:'拡張 for で1つずつ比べる', memo:'最大値は「今までの最大」と1つずつ比べて、大きければ入れかえる。', expect:'8', code:[
+'int[] a = {3, 8, 5};','int max = a[0];','for (int x : a) {','    if (x > max) max = x;','}','System.out.println(max);'],
+steps:[
+{l:0, say:'配列 a を作ります。', pre:{a:'[3, 8, 5]'}},
+{l:1, ask:{q:'max の最初の値は？', o:['3','8','0'], why:'a[0] は先頭の 3。'}, post:{max:3}},
+{l:2, say:'x に 1つ目の 3。', pre:{x:3}},
+{l:3, ask:{q:'3 > 3 は？', o:['false（max はそのまま）','true'], why:'同じ数は「より大きい」ではありません。'}},
+{l:2, say:'x に 8。', pre:{x:8}},
+{l:3, ask:{q:'8 > 3 なので max は？', o:['8','3','11'], why:'大きい方に入れかえます。'}, post:{max:8}},
+{l:2, say:'x に 5。', pre:{x:5}},
+{l:3, ask:{q:'5 > 8 は？', o:['false（max は 8 のまま）','true'], why:'5 は 8 より小さい。'}},
+{l:5, say:'ループが終わったので x は消えます。max を表示。', pre:{x:null}, out:'8'}]},
+
+{id:'t29', ch:5, lv:2, title:'static ブロックと main', sub:'main より先に動くもの', memo:'static フィールドと static ブロックは、クラスが読み込まれたとき（main より前）に上から順に動く。', expect:'SM10', code:[
+'public class Main {','    static int n = 5;','    static { n = n * 2; System.out.print("S"); }','    public static void main(String[] args) {','        System.out.print("M" + n);','    }','}'],
+steps:[
+{l:0, ask:{q:'最初に実行されるのはどの行？ 行をタップ', line:[1], why:'クラスが読み込まれると、static の部分が上から順に動きます。main よりも先。'}},
+{l:1, say:'n に 5。', pre:{n:5}},
+{l:2, ask:{q:'static ブロックのあと n は？', o:['10','5','25'], why:'n * 2 = 10。そして S を表示。'}, post:{n:10}, out:'S'},
+{l:3, say:'準備が終わってから main が始まります。'},
+{l:4, ask:{q:'表示されるのは？', o:['M10','M5','S'], why:'n はもう 10 になっています。'}, out:'M10'}]},
+
+{id:'t30', ch:5, lv:3, title:'初期化の順番', sub:'フィールド → 初期化ブロック → コンストラクタ', memo:'new したときの順番：フィールドの初期値 → { } 初期化ブロック → コンストラクタの中身。', expect:'IC 22', code:[
+'class P {','    int v = 1;','    { v = v + 10; System.out.print("I"); }','    P() { v = v * 2; System.out.print("C"); }','}','// main','P p = new P();','System.out.print(" " + p.v);'],
+steps:[
+{l:6, say:'new P() で P を作ります。'},
+{l:6, ask:{q:'最初に動くのは？ 行をタップ', line:[1], why:'まずフィールドの初期値、次に初期化ブロック、最後にコンストラクタ。'}},
+{l:1, say:'v に 1。', pre:{v:1}},
+{l:2, ask:{q:'初期化ブロックのあと v は？', o:['11','2','10'], why:'1 + 10 = 11。I を表示。'}, post:{v:11}, out:'I'},
+{l:3, ask:{q:'コンストラクタのあと v は？', o:['22','2','12'], why:'11 × 2 = 22。C を表示。'}, post:{v:22}, out:'C'},
+{l:7, ask:{q:'画面の表示ぜんぶは？', o:['IC 22','CI 22','IC 11'], why:'初期化ブロック → コンストラクタの順。'}, out:' 22'}]},
+
+{id:'t31', ch:5, lv:3, title:'オーバーロードの選ばれ方', sub:'いちばん近い型が選ばれる', memo:'オーバーロードは「ぴったり → 型を広げる（byte→int→long） → ボクシング」の順に探す。', expect:'int long int', code:[
+'static void f(int x) { System.out.print("int "); }','static void f(long x) { System.out.print("long "); }','static void f(Integer x) { System.out.print("Integer "); }','// main','f(5);','f(5L);','byte b = 5;','f(b);'],
+steps:[
+{l:4, ask:{q:'f(5) はどの f を呼ぶ？ 行をタップ', line:[0], why:'5 は int。型がぴったり合う f(int) が選ばれます。'}, out:'int '},
+{l:5, ask:{q:'f(5L) はどの f？ 行をタップ', line:[1], why:'5L は long。f(long) がぴったり。'}, out:'long '},
+{l:6, say:'byte 型の b に 5。', pre:{b:5}},
+{l:7, ask:{q:'f(b) はどの f？ 行をタップ', line:[0], why:'byte にぴったりの f はない。まず型を広げて int にするのが、Integer へのボクシングより優先。'}, out:'int '},
+{l:7, ask:{q:'画面の表示ぜんぶは？', o:['int long int ','int long Integer ','int int int '], why:'広げる（byte→int）がボクシングより先。'}}]},
+
+{id:'t32', ch:5, lv:3, title:'参照を差し替えても', sub:'メソッドの中の new は外に届かない', memo:'受け取った参照で中身を変えると外にも届く。でも別の new を代入しても、外の変数は変わらない。', expect:'hi!', code:[
+'static void change(StringBuilder sb) {','    sb.append("!");','    sb = new StringBuilder("new");','    sb.append("?");','}','// main','var s = new StringBuilder("hi");','change(s);','System.out.println(s);'],
+steps:[
+{l:6, say:'main の s が StringBuilder("hi") を指します。', pre:{'s（main）':'"hi"'}},
+{l:7, say:'change(s) を呼びます。sb には同じ StringBuilder の場所が渡ります。', pre:{'sb（change）':'（s と同じ物）'}},
+{l:1, ask:{q:'sb.append("!") のあと、main の s の中身は？', o:['"hi!"','"hi"'], why:'同じ StringBuilder を書き換えたので、s から見ても変わります。'}, post:{'s（main）':'"hi!"', 'sb（change）':'（s と同じ物）"hi!"'}},
+{l:2, ask:{q:'sb = new StringBuilder("new") で、main の s は？', o:['"hi!" のまま','"new" になる'], why:'sb という変数が別の物を指すように変わっただけ。s は元の物を指したまま。'}, post:{'sb（change）':'"new"'}},
+{l:3, ask:{q:'sb.append("?") で変わるのは？', o:['new の方だけ','s の方'], why:'今 sb が指しているのは "new" の方。'}, post:{'sb（change）':'"new?"'}},
+{l:4, say:'change が終わり、sb は消えます。', pre:{'sb（change）':null}},
+{l:8, ask:{q:'表示は？', o:['hi!','new?','hi!?'], why:'s が指しているのは最初の StringBuilder。そこに ! が付いただけ。'}, out:'hi!'}]},
+
+{id:'t33', ch:6, lv:2, title:'インタフェースと配列', sub:'同じ呼び方で、中身ごとにちがう動き', memo:'インタフェース型の配列でも、area() は中身（Sq か Ci か）のものが動く。', expect:'7.0', code:[
+'interface Shape { double area(); }','record Sq(double s) implements Shape { public double area() { return s * s; } }','record Ci(double r) implements Shape { public double area() { return 3 * r * r; } }','// main','Shape[] a = { new Sq(2), new Ci(1) };','double sum = 0;','for (Shape x : a) sum += x.area();','System.out.println(sum);'],
+steps:[
+{l:4, say:'Shape の配列に、Sq と Ci を入れます。', pre:{a:'[Sq(2), Ci(1)]'}},
+{l:5, say:'sum は 0.0。', pre:{sum:'0.0'}},
+{l:6, pre:{x:'Sq(2)'}, ask:{q:'x.area() で動くのはどの行？ 行をタップ', line:[1], why:'中身は Sq なので Sq の area。'}},
+{l:1, ask:{q:'Sq(2) の area は？', o:['4.0','2.0','8.0'], why:'s * s = 2 × 2。'}, post:{sum:'4.0'}},
+{l:6, pre:{x:'Ci(1)'}, ask:{q:'次の x.area() はどの行？ 行をタップ', line:[2], why:'中身は Ci なので Ci の area。'}},
+{l:2, ask:{q:'Ci(1) の area は？', o:['3.0','1.0','6.0'], why:'3 × 1 × 1。'}, post:{sum:'7.0'}},
+{l:7, pre:{x:null}, ask:{q:'表示は？', o:['7.0','7','4.0'], why:'double の合計なので 7.0。'}, out:'7.0'}]},
+
+{id:'t34', ch:6, lv:3, title:'super と this', sub:'親のメソッドの中の呼び出しは？', memo:'super.メソッド() は親の版。それ以外は、親のメソッドの中からでも中身（子）のオーバーライドが動く。', expect:'ABB', code:[
+'class A {','    String name() { return "A"; }','    String show() { return name(); }','}','class B extends A {','    String name() { return "B"; }','    String both() { return super.name() + this.name() + show(); }','}','// main','System.out.println(new B().both());'],
+steps:[
+{l:9, say:'new B().both() を呼びます。中身は B。'},
+{l:6, ask:{q:'super.name() は？', o:['"A"','"B"'], why:'super. は親の版をはっきり呼びます。'}},
+{l:6, ask:{q:'this.name() は？', o:['"B"','"A"'], why:'this は B のインスタンス。B の name。'}},
+{l:2, ask:{q:'show() の中の name() で動くのはどの行？ 行をタップ', line:[5], why:'show は A に書いてあるけれど、中身は B。オーバーライドした B の name が動きます。'}},
+{l:9, ask:{q:'表示は？', o:['ABB','ABA','AAB'], why:'"A" + "B" + "B"。'}, out:'ABB'}]},
+
+{id:'t35', ch:6, lv:2, title:'instanceof パターン', sub:'型を調べて、そのまま使う', memo:'o instanceof String s が true なら、s を String として使える。false なら else へ。', expect:'JAVA num', code:[
+'Object o = "Java";','if (o instanceof String s && s.length() > 3) {','    System.out.print(s.toUpperCase());','}','Object n = 42;','if (n instanceof String t) {','    System.out.print(t);','} else {','    System.out.print(" num");','}'],
+steps:[
+{l:0, say:'Object 型の o に "Java"。', pre:{o:'"Java"（中身は String）'}},
+{l:1, ask:{q:'o instanceof String s は？', o:['true（s に "Java"）','false'], why:'中身は String なので true。s がそのまま使えます。'}, post:{s:'"Java"'}},
+{l:1, ask:{q:'s.length() > 3 は？', o:['true','false'], why:'"Java" は 4 文字。'}},
+{l:2, say:'大文字で表示。', out:'JAVA'},
+{l:4, say:'n に 42。', pre:{s:null, n:'42（中身は Integer）'}},
+{l:5, ask:{q:'n instanceof String t は？', o:['false','true'], why:'中身は Integer。String ではありません。'}},
+{l:5, ask:{q:'次に実行されるのは？ 行をタップ', line:[8], why:'false なので else の中へ。'}, out:' num'},
+{l:9, ask:{q:'画面の表示ぜんぶは？', o:['JAVA num','Java num','JAVA42'], why:'1つ目は true で JAVA、2つ目は false で num。'}}]},
+
+{id:'t36', ch:6, lv:2, title:'ラムダを組み合わせる', sub:'apply と test', memo:'Function は apply で実行、Predicate は test で true/false。内側の apply から先に計算する。', expect:'8 true', code:[
+'Function<Integer, Integer> twice = x -> x * 2;','Function<Integer, Integer> plus3 = x -> x + 3;','int a = twice.apply(plus3.apply(1));','Predicate<Integer> big = n -> n > 5;','System.out.println(a + " " + big.test(a));'],
+steps:[
+{l:0, say:'twice は「2倍にする」処理。まだ実行はしません。', pre:{twice:'x -> x * 2'}},
+{l:1, say:'plus3 は「3 を足す」処理。', pre:{plus3:'x -> x + 3'}},
+{l:2, ask:{q:'先に計算するのは？', o:['plus3.apply(1)（内側）','twice.apply(…)（外側）'], why:'カッコの内側から。'}},
+{l:2, ask:{q:'plus3.apply(1) は？', o:['4','3','2'], why:'1 + 3 = 4。'}},
+{l:2, ask:{q:'twice.apply(4) は？', o:['8','6','16'], why:'4 × 2 = 8。'}, post:{a:8}},
+{l:3, say:'big は「5 より大きいか」を判定する処理。', pre:{big:'n -> n > 5'}},
+{l:4, ask:{q:'表示は？', o:['8 true','8 false','4 true'], why:'big.test(8) は 8 > 5 で true。'}, out:'8 true'}]},
+
+{id:'t37', ch:6, lv:2, title:'抽象クラスのひな形', sub:'親が呼んで、子が中身を決める', memo:'抽象クラスは「流れ」だけ決めて、中身（abstract メソッド）は子クラスが書く。', expect:'[Q]', code:[
+'abstract class Game {','    void play() { System.out.print("[" + start() + "]"); }','    abstract String start();','}','class Quiz extends Game {','    String start() { return "Q"; }','}','// main','Game g = new Quiz();','g.play();'],
+steps:[
+{l:8, ask:{q:'new Game() ではなく new Quiz() なのはなぜ？', o:['Game は abstract なので new できない','Quiz の方が短いから'], why:'abstract クラスは未完成なので、直接 new できません。'}, post:{g:'Quiz のインスタンス'}},
+{l:9, ask:{q:'g.play() で動くのはどの行？ 行をタップ', line:[1], why:'play は Quiz に書いていないので、親の Game の play が使われます。'}},
+{l:1, ask:{q:'play の中の start() で動くのはどの行？ 行をタップ', line:[5], why:'中身は Quiz。Quiz が書いた start が動きます。'}},
+{l:5, say:'"Q" を返します。'},
+{l:1, ask:{q:'表示は？', o:['[Q]','[]','Q'], why:'"[" + "Q" + "]"。'}, out:'[Q]'}]},
+
+{id:'t38', ch:7, lv:2, title:'どの catch に入る？', sub:'上から順に、合うものへ', memo:'catch は上から順に調べ、例外の型（またはその親）が合った最初の1つだけに入る。', expect:'CD', code:[
+'try {','    int[] a = new int[2];','    a[2] = 1;','    System.out.print("A");','} catch (ArithmeticException e) {','    System.out.print("B");','} catch (RuntimeException e) {','    System.out.print("C");','}','System.out.print("D");'],
+steps:[
+{l:1, say:'長さ 2 の配列。番号は 0 と 1。', pre:{a:'[0, 0]'}},
+{l:2, ask:{q:'a[2] = 1 はどうなる？', o:['ArrayIndexOutOfBoundsException','何も起きない','ArithmeticException'], why:'番号 2 は存在しません。'}},
+{l:3, ask:{q:'A は表示される？', o:['されない','される'], why:'例外が起きた行から下の try の中は飛ばします。'}},
+{l:4, pre:{a:null}, ask:{q:'入る catch はどの行？ 行をタップ', line:[6,7], why:'ArithmeticException とは型が違う。ArrayIndexOutOfBoundsException は RuntimeException の子なので、こちらに入ります。'}},
+{l:7, say:'C を表示。', out:'C'},
+{l:9, say:'try-catch のあとは普通に続きます。D を表示。', out:'D'},
+{l:9, ask:{q:'画面の表示ぜんぶは？', o:['CD','BCD','ACD'], why:'A は飛ばされ、合う catch は1つだけ。'}}]},
+
+{id:'t39', ch:7, lv:3, title:'例外がメソッドをさかのぼる', sub:'finally を通りながら外へ', memo:'例外は catch が見つかるまで呼び出し元へさかのぼる。途中の finally は必ず通る。', expect:'cf!', code:[
+'static void c() {','    System.out.print("c");','    throw new IllegalStateException();','}','static void b() {','    try { c(); }','    finally { System.out.print("f"); }','}','// main','try {','    b();','    System.out.print("x");','} catch (RuntimeException e) {','    System.out.print("!");','}'],
+steps:[
+{l:10, say:'main から b() を呼びます。'},
+{l:5, say:'b の中で c() を呼びます。'},
+{l:1, say:'c を表示。', out:'c'},
+{l:2, ask:{q:'例外が投げられた。c の中に catch はある？', o:['ない（呼び出し元の b へ）','ある'], why:'c には try-catch がないので、呼んだ b に例外が戻ります。'}},
+{l:5, ask:{q:'b には catch がない。次に実行されるのは？ 行をタップ', line:[6], why:'catch はなくても finally はある。外へ出る前に必ず通ります。'}, out:'f'},
+{l:10, ask:{q:'例外は main へ。x は表示される？', o:['されない','される'], why:'例外が来たので、try の残りは飛ばします。'}},
+{l:12, ask:{q:'IllegalStateException は RuntimeException の catch で受け止められる？', o:['受け止められる（子だから）','受け止められない'], why:'IllegalStateException は RuntimeException の子です。'}},
+{l:13, say:'! を表示。', out:'!'},
+{l:14, ask:{q:'画面の表示ぜんぶは？', o:['cf!','c!f','cfx!'], why:'c → finally の f → main の catch で !。'}}]},
+
+{id:'t40', ch:7, lv:3, title:'try-with-resources の閉じる順番', sub:'開けた逆の順に閉じる', memo:'try ( ) で開いたリソースは、本体のあと自動で close。順番は開けた逆。', expect:'open1 open2 body close2 close1', code:[
+'class R implements AutoCloseable {','    String n; R(String n) { this.n = n; System.out.print("open" + n + " "); }','    public void close() { System.out.print("close" + n + " "); }','}','// main','try (R a = new R("1"); R b = new R("2")) {','    System.out.print("body ");','}'],
+steps:[
+{l:5, say:'try の ( ) の中で、まず a を作ります。', pre:{a:'R("1")'}, out:'open1 '},
+{l:5, say:'次に b を作ります。', pre:{b:'R("2")'}, out:'open2 '},
+{l:6, say:'本体を実行。', out:'body '},
+{l:7, ask:{q:'本体が終わったら、自動で何が起きる？', o:['close() が呼ばれる','何も起きない'], why:'try-with-resources は、自動で close() を呼びます。'}},
+{l:7, ask:{q:'先に閉じるのは？', o:['b（あとに開けた方）','a（先に開けた方）'], why:'開けた逆の順番で閉じます。'}, post:{b:null}, out:'close2 '},
+{l:2, say:'続いて a を閉じます。', pre:{a:null}, out:'close1 '},
+{l:7, ask:{q:'画面の表示ぜんぶは？', o:['open1 open2 body close2 close1 ','open1 open2 body close1 close2 ','open1 body close1 open2 close2 '], why:'開ける：1→2、閉じる：2→1。'}}]}
+].sort((a, b) => a.ch - b.ch || a.lv - b.lv);
+
+/* 最初の15本：レベル・ひとこと・正しい表示 */
+const TEXTRA = {
+t1:[1,'for は「準備 → 条件 → 中身 → i++ → 条件…」の順。<= なら最後の数も含む。','6'],
+t2:[2,'n-- は「比べてから減らす」。条件が false のときも減るので、最後は -1。','210 end -1'],
+t3:[1,'StringBuilder は自分自身が変わる。append・insert・reverse の結果はそのまま残る。','stac 2'],
+t4:[2,'case は「入口」。break がないと下の case へ流れ落ちる（フォールスルー）。','BC'],
+t5:[2,'int は値のコピー、配列は場所が渡る。だから配列の中身の変更は呼び出し元にも届く。','1 2'],
+t6:[1,'例外が起きたら try の残りは飛ばして catch へ。finally は必ず。そのあとは普通に続く。','ACDE'],
+t7:[3,'i++ は使ってから増やす、++i は増やしてから使う。式は左から順に。','4 3'],
+t8:[3,'continue outer は外側の次の回へ、break outer は外側ごと終わり。','11 21'],
+t9:[2,'this(…) は同じクラスの別のコンストラクタ。終わったら呼んだ側の続きへ戻る。','AB pen1'],
+t10:[3,'子を new すると、まず親のコンストラクタ。その中で呼んだメソッドも、オーバーライドした子の方が動く。','AbB'],
+t11:[3,'return の値はその時点で決まる。finally で変数を変えても、返る値は変わらない。','F1'],
+t12:[2,'String は不変。toUpperCase などの結果は、受け取らないと消える。','java jovo'],
+t13:[3,'ループ中に remove すると、うしろが詰まって1つ飛ばされることがある。','[4, 5]'],
+t14:[2,'switch 式は値を返す。-> 形式は流れ落ちない。default の中で値を返すときは yield。','0'],
+t15:[1,'args にはクラス名のうしろの文字だけが入る。length はその個数。','2 r b']
+};
+TRACES.forEach(t => { const x = TEXTRA[t.id]; if (x) { t.lv = x[0]; t.memo = x[1]; t.expect = x[2]; } });
+TRACES.sort((a, b) => a.ch - b.ch || a.lv - b.lv);
 
 /* ============ あそぶ：しくみ ============ */
 const MARK = {o:w => '<svg width="' + w + '" height="' + w + '" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="3.2"/></svg>', x:w => '<svg width="' + w + '" height="' + w + '" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>'};
@@ -6855,15 +7246,38 @@ const stars3 = (s, big) => '<span class="stars' + (big ? ' big' : '') + '" aria-
 function funHTML(){
   const F = funState(), stars = F.trace || {}, sp = F.sp || {};
   const got = TRACES.reduce((a, t) => a + (stars[t.id] || 0), 0), max = TRACES.length * 3;
-  const rec = TRACES.find(t => !stars[t.id]) || TRACES.find(t => stars[t.id] < 3);
-  const card = t => { const s = stars[t.id] || 0; return '<button class="trcard' + (rec && rec.id === t.id ? ' rec' : '') + '" data-trstart="' + t.id + '">' + (rec && rec.id === t.id ? '<span class="recb">おすすめ</span>' : '') + '<span class="trch">第' + t.ch + '章</span><b>' + esc(t.title) + '</b><small>' + esc(t.sub) + '</small>' + stars3(s) + '</button>'; };
+  const rec = traceRec();
   const best = m => Math.max(sp[m] || 0, m === 't60' ? (F.sprint || 0) : 0);
   return '<div class="stack"><h1 style="font-size:1.35rem">あそぶ</h1>' +
     '<section class="card sleepy"><h3>眠くなってきたら</h3><p>じっと読むのをやめて、手と目を動かすモードに切りかえましょう。1回1分から。</p><ul><li>立ち上がって、コードを声に出して読む</li><li>○×スプリントを1回だけ</li><li>25分やったら5分休む（休むのも学習のうち）</li></ul></section>' +
     '<section class="card sprint-card"><h2>○×スプリント</h2><p>出てくる文が正しければ○、まちがいなら×。' + OX.length + '問の中から出題。</p><div class="bests">' + Object.keys(SPMODE).map(m => '<span>' + SPMODE[m].label + '<b>' + best(m) + '</b></span>').join('') + '</div><button class="btn wide" data-spsetup>はじめる</button></section>' +
     '<section class="card"><div class="row" style="gap:10px;margin-bottom:8px"><span class="flame" style="background:var(--brand-soft);color:var(--brand)">' + I.cpu + '</span><div style="min-width:0"><h3 style="font-size:1rem">なりきりCPU</h3><p class="small muted" style="margin:0">自分がコンピュータになって、コードを1行ずつ動かします。全' + TRACES.length + '本。</p></div></div>' +
     '<div class="trtotal"><span>集めた星</span><div class="bar"><i style="width:' + (got / max * 100) + '%"></i></div><b>★ ' + got + ' / ' + max + '</b></div>' +
-    '<div class="trgrid">' + TRACES.map(card).join('') + '</div></section></div>';
+    traceProg() +
+    (rec ? '<p class="small muted" style="margin:12px 0 6px">次のおすすめ</p>' + traceCard(rec, true) : '<p class="small" style="margin:12px 0 0">全部 星3つ！ すごい。好きなコードをもう一度どうぞ。</p>') +
+    '<div class="trbtns"><button class="btn ghost" data-trlist>一覧から選ぶ</button><button class="btn ghost" data-trrandom>おまかせ1本</button></div></section></div>';
+}
+const TLV = {1:'やさしい', 2:'ふつう', 3:'本番レベル'};
+const lvTag = lv => '<span class="lvtag l' + lv + '" aria-label="' + TLV[lv] + '">' + [1,2,3].map(k => '<i class="' + (k <= lv ? 'on' : '') + '"></i>').join('') + TLV[lv] + '</span>';
+const hasTap = t => t.steps.some(s => s.ask && s.ask.line);
+/* おすすめ：星0 のうち、章が若くてやさしいもの → 星3つ未満 */
+function traceRec(){ const st = funState().trace || {}; return TRACES.find(t => !st[t.id]) || TRACES.find(t => st[t.id] < 3); }
+function traceCard(t, big){
+  const s = (funState().trace || {})[t.id] || 0;
+  return '<button class="trcard' + (big ? ' big' : '') + (s === 3 ? ' done3' : '') + '" data-trstart="' + t.id + '"><span class="trmeta"><span class="trch">第' + t.ch + '章</span>' + lvTag(t.lv) + (hasTap(t) ? '<span class="taptag">行タップ</span>' : '') + '</span><b>' + esc(t.title) + '</b><small>' + esc(t.sub) + '</small>' + stars3(s) + '</button>';
+}
+/* 章ごとの進み具合（星の数） */
+function traceProg(){
+  const st = funState().trace || {};
+  return '<div class="chprog">' + Object.keys(CH).map(c => { const ts = TRACES.filter(t => t.ch === +c); if (!ts.length) return ''; const g = ts.reduce((a, t) => a + (st[t.id] || 0), 0), m = ts.length * 3; return '<button data-trlist="' + c + '" aria-label="第' + c + '章 星 ' + g + ' / ' + m + '"><span>' + c + '</span><i><b style="height:' + (g / m * 100) + '%"></b></i></button>'; }).join('') + '</div>';
+}
+function tracesHTML(){
+  const st = funState().trace || {}, f = ui.trf || {ch:0, todo:false};
+  const list = TRACES.filter(t => (!f.ch || t.ch === f.ch) && (!f.todo || (st[t.id] || 0) < 3));
+  return '<div class="stack"><div class="row" style="gap:10px"><button class="qclose" data-go="fun" aria-label="もどる">' + I.x + '</button><h1 style="font-size:1.3rem">なりきりCPU</h1></div>' +
+    '<div class="chips"><button class="chip" data-trch="0" aria-pressed="' + (!f.ch) + '">すべて</button>' + Object.keys(CH).map(n => '<button class="chip" data-trch="' + n + '" aria-pressed="' + (f.ch === +n) + '">' + n + ' ' + esc(CH[n]) + '</button>').join('') + '</div>' +
+    '<div class="row" style="justify-content:space-between"><span class="small muted">' + list.length + '本</span><button class="toggle" data-trtodo aria-pressed="' + !!f.todo + '"><span>星3つ未満だけ</span></button></div>' +
+    (list.length ? '<div class="trgrid">' + list.map(t => traceCard(t)).join('') + '</div>' : '<section class="card empty"><p>この条件のコードは全部 星3つです。</p></section>') + '</div>';
 }
 
 /* ---- ○×スプリント ---- */
@@ -7003,18 +7417,18 @@ function traceNext(){
   if (TR.i >= TR.p.steps.length) { traceEnd(); return; }
   const st = TR.p.steps[TR.i];
   TR.changed = applyVars(st.pre); TR.answered = null;
-  if (st.ask) TR.ord = mix(st.ask.o.map((_, j) => j));
+  if (st.ask) TR.ord = st.ask.o ? mix(st.ask.o.map((_, j) => j)) : null;
   else if (st.out) TR.out += st.out;
   render();
   const now = document.querySelector('.trcode .now'); if (now && now.scrollIntoView) { const r = now.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight * .6) now.scrollIntoView({block:'center', behavior:'smooth'}); }
 }
 function traceAnswer(j){
   const st = TR.p.steps[TR.i]; if (!st.ask || TR.answered) return;
-  const ok = j === 0; TR.asks++; if (ok) TR.right++;
+  const ok = st.ask.line ? st.ask.line.includes(j) : j === 0; TR.asks++; if (ok) TR.right++;
   TR.answered = {j, ok}; snd(ok ? 'ok' : 'ng');
   TR.changed = applyVars(st.post); if (st.out) TR.out += st.out;
   render();
-  if (ok) { const el = document.querySelector('.tropt.right'); if (el) el.classList.add('pop'); }
+  if (ok) { const el = document.querySelector('.tropt.right, .trcode .l.right'); if (el) el.classList.add('pop'); }
   const nx = document.querySelector('[data-trnext]'); if (nx) { const r = nx.getBoundingClientRect(); if (r.bottom > innerHeight) nx.scrollIntoView({block:'end', behavior:'smooth'}); }
 }
 function traceEnd(){
@@ -7031,28 +7445,36 @@ function traceHTML(){
     const asks = p.steps.filter(s => s.ask).length, best = (funState().trace || {})[p.id] || 0;
     return '<div class="stack trwrap">' + top + '</div></div>' +
       '<section class="card trintro"><p class="trgoal">' + I.cpu + '<span><b>このコードのポイント</b>' + esc(p.sub) + '</span></p><pre class="code trcode">' + p.code.map(l => '<span class="l">' + esc(l) + '</span>').join('') + '</pre>' +
-      '<ul class="trhow"><li>光っている行が「いま実行している行」</li><li>右下の「変数」と「画面」が、1行ごとに変わっていきます</li><li>質問は ' + asks + ' 個。まちがえても最後まで進めます</li></ul>' +
+      '<div class="row" style="gap:6px;flex-wrap:wrap">' + lvTag(p.lv) + (hasTap(p) ? '<span class="taptag">行タップあり</span>' : '') + '</div>' +
+      '<ul class="trhow"><li>光っている行が「いま実行している行」</li><li>下の「変数」と「画面」が、1行ごとに変わっていきます</li>' + (hasTap(p) ? '<li>「行をタップ」の質問では、次に実行される行をコードの中から直接タップします</li>' : '') + '<li>質問は ' + asks + ' 個。まちがえても最後まで進めます</li></ul>' +
       (best ? '<p class="small muted" style="margin:0">これまでの星 ' + stars3(best) + '</p>' : '') + '</section>' +
       '<button class="btn cta wide" data-trnext>動かしてみる</button></div>';
   }
   if (TR.done) {
-    const idx = TRACES.indexOf(p), nx = TRACES[(idx + 1) % TRACES.length];
+    const idx = TRACES.indexOf(p), rc = traceRec(), nx = rc && rc.id !== p.id ? rc : TRACES[(idx + 1) % TRACES.length];
     const F = funState(), got = TRACES.reduce((a, t) => a + ((F.trace || {})[t.id] || 0), 0);
     return '<div class="stack"><section class="card big">' + stars3(TR.stars, true) + '<h1>実行完了！</h1><p class="muted" style="margin:4px 0 0">' + esc(p.title) + ' を最後まで動かしました。質問 ' + TR.right + ' / ' + TR.asks + ' 問正解。' + (TR.stars > TR.prevStars && TR.prevStars ? '星が増えました！' : '') + '</p></section>' +
+      '<section class="card memo"><h3 class="h3s">' + I.cpu + 'このコードで覚えること</h3><p>' + esc(p.memo || p.sub) + '</p></section>' +
       '<section class="card"><h3 class="h3s">画面に出たもの</h3><div class="console">' + esc(TR.out) + '</div></section>' +
       '<section class="done-list">' + doneItem(I.star, 'var(--xp-soft)', 'var(--xp)', 'もらった経験値', '+' + TR.gain) + doneItem(I.star, 'var(--xp-soft)', 'var(--xp)', '集めた星', got + ' / ' + TRACES.length * 3) + '</section>' +
-      '<button class="btn cta wide" data-trstart="' + nx.id + '">次のコード：' + esc(nx.title) + '</button>' + (TR.stars < 3 ? '<button class="btn wide" data-trstart="' + p.id + '">もう一度（星3つをねらう）</button>' : '') + '<button class="btn ghost wide" data-go="fun">あそぶ にもどる</button></div>';
+      '<button class="btn cta wide" data-trstart="' + nx.id + '">次のコード：' + esc(nx.title) + '</button>' + (TR.stars < 3 ? '<button class="btn wide" data-trstart="' + p.id + '">もう一度（星3つをねらう）</button>' : '') + '<button class="btn ghost wide" data-trlist>一覧から選ぶ</button><button class="btn ghost wide" data-go="fun">あそぶ にもどる</button></div>';
   }
-  const st = p.steps[TR.i], vk = Object.keys(TR.vars);
-  const code = '<pre class="code trcode">' + p.code.map((l, k) => '<span class="l' + (k === st.l ? ' now' : '') + '">' + esc(l) + '</span>').join('') + '</pre>';
+  const st = p.steps[TR.i], vk = Object.keys(TR.vars), tap = st.ask && st.ask.line;
+  const lineCls = k => { let c = 'l'; if (tap && TR.answered) { if (st.ask.line.includes(k)) c += ' right'; else if (k === TR.answered.j) c += ' wrong'; } else if (k === st.l) c += ' now'; return c; };
+  const code = '<pre class="code trcode' + (tap && !TR.answered ? ' tapping' : '') + '">' + p.code.map((l, k) => tap && !TR.answered ? '<button class="l' + (k === st.l ? ' now' : '') + '" data-trline="' + k + '" aria-label="' + (k + 1) + '行目 ' + esc(l.trim()) + '">' + esc(l) + '</button>' : '<span class="' + lineCls(k) + '">' + esc(l) + '</span>').join('') + '</pre>';
   const vars = '<div class="vars">' + (vk.length ? vk.map(k => '<div class="var' + (TR.changed.includes(k) ? ' chg' : '') + '"><span>' + esc(k) + '</span><b>' + (k in TR.old ? '<s>' + esc(TR.old[k]) + '</s><em>→</em>' : '') + esc(TR.vars[k]) + '</b></div>').join('') : '<span class="small muted">まだありません</span>') + '</div>';
   let act = '';
-  if (st.ask) {
+  if (tap) {
+    act = TR.answered ? '<p class="trq">' + esc(st.ask.q) + '</p>' : '';
+    if (!TR.answered) act += '<p class="taphint">' + I.cpu + '<span>上のコードの中から、行をタップして答えます</span></p>';
+    else act += '<div class="trwhy ' + (TR.answered.ok ? 'ok' : 'ng') + '"><b>' + (TR.answered.ok ? 'そのとおり！' : '正解は ' + (st.ask.line[0] + 1) + '行目') + '</b>' + esc(st.ask.why) + '</div><button class="btn cta wide" data-trnext>' + (TR.i === p.steps.length - 1 ? '結果を見る' : '次の行へ') + '</button>';
+  } else if (st.ask) {
     act = '<p class="trq">' + esc(st.ask.q) + '</p><div class="tropts">' + TR.ord.map(j => { let c = 'tropt'; if (TR.answered) { if (j === 0) c += ' right'; else if (j === TR.answered.j) c += ' wrong'; } return '<button class="' + c + '" data-tra="' + j + '"' + (TR.answered ? ' disabled' : '') + '>' + esc(st.ask.o[j]) + '</button>'; }).join('') + '</div>';
     if (TR.answered) act += '<div class="trwhy ' + (TR.answered.ok ? 'ok' : 'ng') + '"><b>' + (TR.answered.ok ? 'そのとおり！' : '正解は「' + esc(st.ask.o[0]) + '」') + '</b>' + esc(st.ask.why) + '</div><button class="btn cta wide" data-trnext>' + (TR.i === p.steps.length - 1 ? '結果を見る' : '次の行へ') + '</button>';
   } else act = '<button class="btn cta wide" data-trnext>' + (TR.i === p.steps.length - 1 ? '結果を見る' : '次の行へ') + '</button>';
   const prog = Math.round(TR.i / p.steps.length * 100);
   return '<div class="stack trwrap">' + top + '<div class="exprog" style="margin-top:4px"><i style="width:' + prog + '%"></i></div></div><span class="trscore">' + TR.right + ' / ' + TR.asks + '</span></div>' +
+    (tap && !TR.answered ? '<p class="trq tapq">' + esc(st.ask.q) + '</p>' : '') +
     code +
     (st.say ? '<p class="trsay">' + I.cpu + '<span>' + esc(st.say) + '</span></p>' : '') +
     '<div class="trstate"><div><h4>変数</h4>' + vars + '</div><div><h4>画面</h4><div class="console">' + (TR.out ? esc(TR.out) : '<span class="muted">（まだ何も出ていない）</span>') + '<i class="caret"></i></div></div></div>' +
@@ -7071,6 +7493,11 @@ document.addEventListener('click', e => {
   if (b.hasAttribute('data-spquit')) { SP = null; view = 'fun'; render(); return; }
   if (b.dataset.trstart) { traceStart(b.dataset.trstart); return; }
   if (b.dataset.tra !== undefined) { traceAnswer(+b.dataset.tra); return; }
+  if (b.dataset.trline !== undefined) { traceAnswer(+b.dataset.trline); return; }
+  if (b.hasAttribute('data-trlist')) { ui.trf = Object.assign({ch:0, todo:false}, ui.trf); if (b.dataset.trlist) ui.trf.ch = +b.dataset.trlist; view = 'traces'; render(); window.scrollTo({top:0}); return; }
+  if (b.dataset.trch !== undefined) { ui.trf.ch = +b.dataset.trch; render(); return; }
+  if (b.hasAttribute('data-trtodo')) { ui.trf.todo = !ui.trf.todo; render(); return; }
+  if (b.hasAttribute('data-trrandom')) { const st = funState().trace || {}; const pool = TRACES.filter(t => (st[t.id] || 0) < 3); const a = pool.length ? pool : TRACES; traceStart(a[Math.floor(Math.random() * a.length)].id); return; }
   if (b.hasAttribute('data-trnext')) { traceNext(); return; }
 });
 document.addEventListener('keydown', e => {
