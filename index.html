@@ -454,6 +454,35 @@ pre.code .l::before{counter-increment:ln;content:counter(ln);display:inline-bloc
 .taphint{display:flex;gap:6px;align-items:center;margin:0;font-size:.82rem;color:var(--find)}
 .taphint svg{width:18px;height:18px;flex:0 0 auto}
 @media (prefers-reduced-motion: reduce){.trcode.tapping{animation:none}}
+/* ステップで確認・用語 */
+.walkbtn{display:flex;align-items:center;gap:10px;text-align:left;background:var(--brand-soft);color:var(--brand);border:1.5px solid color-mix(in srgb,var(--brand) 35%,transparent);border-color:var(--brand-soft);padding:12px 14px}
+.walkbtn svg{flex:0 0 auto;width:26px;height:26px}
+.walkbtn span{display:flex;flex-direction:column;font:800 .95rem var(--f-display)}
+.walkbtn small{font:600 .74rem var(--f-body);color:var(--muted)}
+.revrow{display:flex;gap:6px;align-items:stretch}
+.revrow .revq{flex:1;min-width:0}
+.stepbtn{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:64px;border:1.5px solid var(--brand-soft);background:var(--brand-soft);color:var(--brand);border-radius:12px;font:800 .66rem var(--f-display);cursor:pointer;padding:4px}
+.stepbtn svg{width:22px;height:22px}
+.stepbtn:active{transform:scale(.96)}
+button.gl{all:unset;cursor:pointer;color:inherit;font:inherit;text-decoration:underline dotted;text-decoration-color:var(--brand);text-decoration-thickness:2px;text-underline-offset:3px;border-radius:4px}
+button.gl:hover,button.gl:focus-visible{background:var(--brand-soft);outline:none}
+code button.gl{font-family:var(--f-mono)}
+.glchips{display:flex;flex-wrap:wrap;gap:6px}
+.glchip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 11px;font:700 .78rem var(--f-display);cursor:pointer}
+.glchip::before{content:"?";display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-size:.62rem;margin-right:5px;vertical-align:1px}
+.glbox{display:grid;gap:6px;margin-top:8px}
+.rulecard{background:var(--xp-soft);border-color:transparent}
+.rulecard h3{display:flex;align-items:center;gap:6px;font-size:.92rem;margin-bottom:6px}
+.rulecard h3 svg{width:18px;height:18px}
+.rulecard ul{margin:0;padding-left:1.2em;display:grid;gap:5px;font-size:.86rem;line-height:1.6}
+.hintbox+.rulecard{margin-top:8px}
+section.sheet.gls{z-index:61}
+.sheet-bg.gls{z-index:60}
+.gld{margin:0;font-size:.95rem;line-height:1.7}
+.glr h3,.glh{font-size:.85rem;color:var(--muted);margin:0 0 4px}
+.glr ul{margin:0;padding-left:1.2em;display:grid;gap:5px;font-size:.88rem;line-height:1.6}
+.glt{margin:0;background:var(--cta-soft);border-radius:12px;padding:8px 12px;font-size:.86rem}
+.glt b{display:block;color:var(--cta);font:800 .8rem var(--f-display)}
 </style>
 </head>
 <body>
@@ -6186,7 +6215,7 @@ function submitExam(auto){
   const correct = res.filter(r => r.ok).length, used = Math.min(E.elapsed, E.limit);
   const gain = correct * XP.examOk + XP.examDone; P.xp += gain; d.xp += gain;
   const pct = Math.round(correct / E.ids.length * 100);
-  P.exams.push({date:ymd(), kind:E.kind, total:E.ids.length, correct, pct, used, auto:!!auto});
+  P.exams.push({date:ymd(), kind:E.kind, total:E.ids.length, correct, pct, used, auto:!!auto, miss:res.filter(r => !r.ok).map(r => r.id)});
   if (P.exams.length > 50) P.exams = P.exams.slice(-50);
   const got = checkMissions();
   XR = {E, res, correct, gain, pct, used, auto:!!auto, prevBest, conq, got};
@@ -6289,7 +6318,7 @@ function playHTML(){
   o += '<p class="qtext">' + fmt(q.q) + '</p>' + (q.code ? codeBlock(q.code) : '') + (q.cmd ? '<div class="cmd">' + esc(q.cmd) + '</div>' : '');
   if (learn && S.phase === 'q') {
     o += '<div class="helpers">' + (q.hint ? '<button class="chip" data-hint aria-pressed="' + ui.hint + '">ヒント</button>' : '') + '<button class="chip" data-peek aria-pressed="' + ui.peek + '">答えを見てから解く</button></div>';
-    if (ui.hint && q.hint) o += '<div class="hintbox">' + fmt(q.hint) + '</div>';
+    if (ui.hint && q.hint) o += '<div class="hintbox">' + glossify(fmt(q.hint)) + '</div>' + hintExtra(q);
     if (ui.peek) o += '<p class="peeknote">点線の選択肢が答えです。理由を考えながら選んでみよう。</p>';
   }
   o += optsHTML(q, order, {phase:S.phase, sel:S.sel, pick:S.pick, peek:learn && ui.peek});
@@ -6312,15 +6341,16 @@ function playHTML(){
 
 function explainHTML(q, order){
   const letters = q.ans.map(j => LET[order.indexOf(j)]).sort().join('・');
-  let o = '<div class="exp"><section class="card"><h3 style="font-size:.9rem;margin-bottom:4px" class="muted">ひとことで言うと（答え：' + letters + '）</h3><p class="one" style="margin:0">' + fmt(q.one) + '</p></section>';
+  let o = '<div class="exp">' + walkBtn(q) + '<section class="card"><h3 style="font-size:.9rem;margin-bottom:4px" class="muted">ひとことで言うと（答え：' + letters + '）</h3><p class="one" style="margin:0">' + fmt(q.one) + '</p></section>';
   o += '<section class="card"><h3 style="font-size:.9rem;margin-bottom:10px" class="muted">' + esc(q.flowTitle || '動きの流れ') + '</h3><div class="flow">' + q.flow.map((f, i) => '<div><b>' + (i + 1) + '</b><span>' + fmt(f) + '</span></div>').join('') + '</div>';
   if (q.table) o += '<div class="tbl"><table><caption>' + esc(q.table.cap) + '</caption><thead><tr>' + q.table.head.map(h => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' + q.table.rows.map(r => '<tr>' + r.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
   o += '</section>';
   if (q.easy) o += ui.easy ? '<section class="easy"><h3>もっと簡単に言うと</h3><p style="margin:0">' + fmt(q.easy) + '</p></section>' : '<button class="btn ghost wide" data-easy>' + I.light + 'もっと簡単に</button>';
   if (q.notes) o += '<section class="card"><h3 style="font-size:.9rem;margin-bottom:8px" class="muted">選択肢ごとの解説</h3><ul class="nl">' + order.map((j, k) => { const g = q.ans.includes(j); return '<li><span class="v ' + (g ? 'o' : 'x') + '">' + (g ? '○' : '×') + '</span><div><span class="k">' + LET[k] + '</span>' + fmt(q.notes[j]) + '</div></li>'; }).join('') + '</ul></section>';
   if (q.words) o += '<section><h3 style="font-size:.9rem;margin-bottom:6px" class="muted">言葉をタップで確認</h3><div class="words">' + q.words.map((w, i) => '<button class="word" data-word="' + i + '" aria-expanded="' + !!ui.words[i] + '">' + esc(w[0]) + (ui.words[i] ? '<small>' + esc(w[1]) + '</small>' : '') + '</button>').join('') + '</div></section>';
+  o += explainExtra(q);
   o += '<div class="tipline">' + I.star + '<span>' + fmt(q.tip) + '</span></div></div>';
-  return o;
+  return glossify(o);
 }
 
 function resultHTML(){
@@ -6399,14 +6429,24 @@ function examResultHTML(){
   return o;
 }
 
+function noteRow(q, color){
+  return '<div class="revrow"><button class="revq" data-reviewone="' + q.id + '"><span class="dot" style="background:' + color + '"></span><span class="tx"><b>' + esc(q.tag) + '</b><span>第' + q.ch + '章・' + LV[q.lv] + '・タップで解き直す</span></span></button><button class="stepbtn" data-walk="' + q.id + '" aria-label="' + esc(q.tag) + ' をステップで確認">' + I.cpu + '<span>ステップ</span></button></div>';
+}
+function examMissHTML(){
+  const ex = P.exams.slice().reverse().find(x => x.miss && x.miss.length);
+  if (!ex) return '';
+  const qs = ex.miss.map(id => QMAP[id]).filter(Boolean), open = ui.exMissAll || qs.length <= 6, list = open ? qs : qs.slice(0, 6);
+  return '<section class="card"><h3 style="font-size:.92rem;margin-bottom:4px">本番モードで間違えた問題</h3><p class="small muted" style="margin:0 0 8px">' + ex.date.slice(5).replace('-', '/') + ' の ' + ex.total + '問（' + ex.correct + '問正解）から ' + qs.length + '問。未回答もふくみます。</p><div class="rev">' + list.map(q => noteRow(q, 'var(--cta)')).join('') + '</div>' + (open ? '' : '<button class="btn ghost wide" data-exmissall style="margin-top:8px">残り ' + (qs.length - 6) + '問も見る</button>') + '</section>';
+}
 function noteHTML(){
-  let o = '<div class="stack"><h1 style="font-size:1.35rem">発見ノート</h1><p class="muted small" style="margin:-6px 0 0">つまずいた問題は「伸びしろ」として集まります。もう一度クリアすると、ノートから卒業します。</p>';
+  let o = '<div class="stack"><h1 style="font-size:1.35rem">発見ノート</h1><p class="muted small" style="margin:-6px 0 0">つまずいた問題は「伸びしろ」として集まります。もう一度クリアすると、ノートから卒業します。</p>' + examMissHTML();
   if (!P.found.length) {
     o += '<section class="card empty"><div class="ic">' + I.seed + '</div><h3>いまは空っぽです</h3><p class="muted small">問題を解いて伸びしろが見つかったら、ここに集まります。</p></section>';
   } else {
     o += '<button class="btn cta wide" data-review>まとめて見直す（' + Math.min(5, P.found.length) + '問）</button>';
+    o += '<p class="small muted" style="margin:0">' + I.cpu.replace('width="24" height="24"', 'width="16" height="16" style="vertical-align:-3px"') + ' 右の「ステップ」で、なりきりCPU のように1つずつ手順を確認できます。</p>';
     const byCh = {}; P.found.forEach(id => { const q = QMAP[id]; if (q) (byCh[q.ch] = byCh[q.ch] || []).push(q); });
-    Object.keys(byCh).sort().forEach(ch => { o += '<section class="card"><h3 style="font-size:.92rem;margin-bottom:8px">第' + ch + '章 ' + esc(CH[ch]) + '<span class="small muted">　' + byCh[ch].length + '問</span></h3><div class="rev">' + byCh[ch].map(q => '<button class="revq" data-reviewone="' + q.id + '"><span class="dot" style="background:var(--find)"></span><span class="tx"><b>' + esc(q.tag) + '</b><span>' + LV[q.lv] + '・タップで1問だけ見直す</span></span></button>').join('') + '</div></section>'; });
+    Object.keys(byCh).sort().forEach(ch => { o += '<section class="card"><h3 style="font-size:.92rem;margin-bottom:8px">第' + ch + '章 ' + esc(CH[ch]) + '<span class="small muted">　' + byCh[ch].length + '問</span></h3><div class="rev">' + byCh[ch].map(q => noteRow(q, 'var(--find)')).join('') + '</div></section>'; });
   }
   o += '<section class="card"><div class="row"><span class="flame" style="background:var(--ok-soft)">' + I.gem.replace('currentColor','var(--ok)') + '</span><div><h3 style="font-size:1rem">克服した発見　' + P.conquered.length + '問</h3><p class="small muted" style="margin:0">一度つまずいて、乗り越えた問題の数です。</p></div></div></section></div>';
   return o;
@@ -6486,7 +6526,8 @@ document.addEventListener('click', e => {
   if (b.dataset.count) { ui.count = +b.dataset.count; render(); return; }
   if (b.hasAttribute('data-start')) { const ids = pickIds(); if (ids.length) startSession(ui.mode, ids); return; }
   if (b.hasAttribute('data-review')) { startSession('review', P.found.slice(0, 5)); return; }
-  if (b.dataset.reviewone) { startSession('review', [b.dataset.reviewone]); return; }
+  if (b.dataset.reviewone) { closeGloss(); startSession('review', [b.dataset.reviewone]); return; }
+  if (b.hasAttribute('data-exmissall')) { ui.exMissAll = true; render(); return; }
   if (b.hasAttribute('data-onemore')) { startSession('learn', [freshOrder(ALLQ)[0].id]); return; }
   if (b.hasAttribute('data-quit')) { view = S && S.res.length ? 'result' : 'home'; render(); window.scrollTo({top:0}); return; }
   if (b.dataset.opt !== undefined) {
@@ -7425,13 +7466,14 @@ function traceNext(){
 function traceAnswer(j){
   const st = TR.p.steps[TR.i]; if (!st.ask || TR.answered) return;
   const ok = st.ask.line ? st.ask.line.includes(j) : j === 0; TR.asks++; if (ok) TR.right++;
-  TR.answered = {j, ok}; snd(ok ? 'ok' : 'ng');
+  TR.answered = {j, ok}; snd(ok ? 'ok' : 'ng'); if (st.final) TR.lastOk = ok;
   TR.changed = applyVars(st.post); if (st.out) TR.out += st.out;
   render();
   if (ok) { const el = document.querySelector('.tropt.right, .trcode .l.right'); if (el) el.classList.add('pop'); }
   const nx = document.querySelector('[data-trnext]'); if (nx) { const r = nx.getBoundingClientRect(); if (r.bottom > innerHeight) nx.scrollIntoView({block:'end', behavior:'smooth'}); }
 }
 function traceEnd(){
+  if (TR.p.walk) { walkEnd(); return; }
   const F = funState(); F.trace = F.trace || {};
   const r = TR.asks ? TR.right / TR.asks : 1, s = r >= .95 ? 3 : r >= .7 ? 2 : 1;
   TR.stars = s; TR.prevStars = F.trace[TR.p.id] || 0; F.trace[TR.p.id] = Math.max(TR.prevStars, s);
@@ -7440,8 +7482,9 @@ function traceEnd(){
   const lv = level(P.xp).L; if (lv > lvB) setTimeout(() => levelUp(lv), 700);
 }
 function traceHTML(){
-  const p = TR.p, top = '<div class="row" style="gap:10px"><button class="qclose" data-go="fun" aria-label="やめる">' + I.x + '</button><div style="flex:1;min-width:0"><span class="trch">第' + p.ch + '章 ' + esc(CH[p.ch]) + '</span><b style="font-family:var(--f-display);display:block">' + esc(p.title) + '</b>';
+  const p = TR.p, top = '<div class="row" style="gap:10px"><button class="qclose" ' + (p.walk ? 'data-walkback' : 'data-go="fun"') + ' aria-label="やめる">' + I.x + '</button><div style="flex:1;min-width:0">' + (p.walk ? '<span class="taptag" style="margin-right:4px">ステップで確認</span>' : '') + '<span class="trch">第' + p.ch + '章 ' + esc(CH[p.ch]) + '</span><b style="font-family:var(--f-display);display:block">' + esc(p.title) + '</b>';
   if (TR.i < 0) {
+    if (p.walk) return walkIntroHTML(p, top);
     const asks = p.steps.filter(s => s.ask).length, best = (funState().trace || {})[p.id] || 0;
     return '<div class="stack trwrap">' + top + '</div></div>' +
       '<section class="card trintro"><p class="trgoal">' + I.cpu + '<span><b>このコードのポイント</b>' + esc(p.sub) + '</span></p><pre class="code trcode">' + p.code.map(l => '<span class="l">' + esc(l) + '</span>').join('') + '</pre>' +
@@ -7451,6 +7494,7 @@ function traceHTML(){
       '<button class="btn cta wide" data-trnext>動かしてみる</button></div>';
   }
   if (TR.done) {
+    if (p.walk) return walkDoneHTML(p);
     const idx = TRACES.indexOf(p), rc = traceRec(), nx = rc && rc.id !== p.id ? rc : TRACES[(idx + 1) % TRACES.length];
     const F = funState(), got = TRACES.reduce((a, t) => a + ((F.trace || {})[t.id] || 0), 0);
     return '<div class="stack"><section class="card big">' + stars3(TR.stars, true) + '<h1>実行完了！</h1><p class="muted" style="margin:4px 0 0">' + esc(p.title) + ' を最後まで動かしました。質問 ' + TR.right + ' / ' + TR.asks + ' 問正解。' + (TR.stars > TR.prevStars && TR.prevStars ? '星が増えました！' : '') + '</p></section>' +
@@ -7461,23 +7505,23 @@ function traceHTML(){
   }
   const st = p.steps[TR.i], vk = Object.keys(TR.vars), tap = st.ask && st.ask.line;
   const lineCls = k => { let c = 'l'; if (tap && TR.answered) { if (st.ask.line.includes(k)) c += ' right'; else if (k === TR.answered.j) c += ' wrong'; } else if (k === st.l) c += ' now'; return c; };
-  const code = '<pre class="code trcode' + (tap && !TR.answered ? ' tapping' : '') + '">' + p.code.map((l, k) => tap && !TR.answered ? '<button class="l' + (k === st.l ? ' now' : '') + '" data-trline="' + k + '" aria-label="' + (k + 1) + '行目 ' + esc(l.trim()) + '">' + esc(l) + '</button>' : '<span class="' + lineCls(k) + '">' + esc(l) + '</span>').join('') + '</pre>';
+  const code = !p.code.length ? '' : '<pre class="code trcode' + (tap && !TR.answered ? ' tapping' : '') + '">' + p.code.map((l, k) => tap && !TR.answered ? '<button class="l' + (k === st.l ? ' now' : '') + '" data-trline="' + k + '" aria-label="' + (k + 1) + '行目 ' + esc(l.trim()) + '">' + esc(l) + '</button>' : '<span class="' + lineCls(k) + '">' + esc(l) + '</span>').join('') + '</pre>';
   const vars = '<div class="vars">' + (vk.length ? vk.map(k => '<div class="var' + (TR.changed.includes(k) ? ' chg' : '') + '"><span>' + esc(k) + '</span><b>' + (k in TR.old ? '<s>' + esc(TR.old[k]) + '</s><em>→</em>' : '') + esc(TR.vars[k]) + '</b></div>').join('') : '<span class="small muted">まだありません</span>') + '</div>';
   let act = '';
   if (tap) {
     act = TR.answered ? '<p class="trq">' + esc(st.ask.q) + '</p>' : '';
     if (!TR.answered) act += '<p class="taphint">' + I.cpu + '<span>上のコードの中から、行をタップして答えます</span></p>';
-    else act += '<div class="trwhy ' + (TR.answered.ok ? 'ok' : 'ng') + '"><b>' + (TR.answered.ok ? 'そのとおり！' : '正解は ' + (st.ask.line[0] + 1) + '行目') + '</b>' + esc(st.ask.why) + '</div><button class="btn cta wide" data-trnext>' + (TR.i === p.steps.length - 1 ? '結果を見る' : '次の行へ') + '</button>';
+    else act += '<div class="trwhy ' + (TR.answered.ok ? 'ok' : 'ng') + '"><b>' + (TR.answered.ok ? 'そのとおり！' : '正解は ' + (st.ask.line[0] + 1) + '行目') + '</b>' + glossify(esc(st.ask.why)) + '</div><button class="btn cta wide" data-trnext>' + (TR.i === p.steps.length - 1 ? '結果を見る' : '次の行へ') + '</button>';
   } else if (st.ask) {
     act = '<p class="trq">' + esc(st.ask.q) + '</p><div class="tropts">' + TR.ord.map(j => { let c = 'tropt'; if (TR.answered) { if (j === 0) c += ' right'; else if (j === TR.answered.j) c += ' wrong'; } return '<button class="' + c + '" data-tra="' + j + '"' + (TR.answered ? ' disabled' : '') + '>' + esc(st.ask.o[j]) + '</button>'; }).join('') + '</div>';
-    if (TR.answered) act += '<div class="trwhy ' + (TR.answered.ok ? 'ok' : 'ng') + '"><b>' + (TR.answered.ok ? 'そのとおり！' : '正解は「' + esc(st.ask.o[0]) + '」') + '</b>' + esc(st.ask.why) + '</div><button class="btn cta wide" data-trnext>' + (TR.i === p.steps.length - 1 ? '結果を見る' : '次の行へ') + '</button>';
+    if (TR.answered) act += '<div class="trwhy ' + (TR.answered.ok ? 'ok' : 'ng') + '"><b>' + (TR.answered.ok ? 'そのとおり！' : '正解は「' + esc(st.ask.o[0]) + '」') + '</b>' + glossify(esc(st.ask.why)) + '</div><button class="btn cta wide" data-trnext>' + (TR.i === p.steps.length - 1 ? '結果を見る' : '次の行へ') + '</button>';
   } else act = '<button class="btn cta wide" data-trnext>' + (TR.i === p.steps.length - 1 ? '結果を見る' : '次の行へ') + '</button>';
   const prog = Math.round(TR.i / p.steps.length * 100);
   return '<div class="stack trwrap">' + top + '<div class="exprog" style="margin-top:4px"><i style="width:' + prog + '%"></i></div></div><span class="trscore">' + TR.right + ' / ' + TR.asks + '</span></div>' +
     (tap && !TR.answered ? '<p class="trq tapq">' + esc(st.ask.q) + '</p>' : '') +
     code +
-    (st.say ? '<p class="trsay">' + I.cpu + '<span>' + esc(st.say) + '</span></p>' : '') +
-    '<div class="trstate"><div><h4>変数</h4>' + vars + '</div><div><h4>画面</h4><div class="console">' + (TR.out ? esc(TR.out) : '<span class="muted">（まだ何も出ていない）</span>') + '<i class="caret"></i></div></div></div>' +
+    (st.say ? '<p class="trsay">' + I.cpu + '<span>' + glossify(esc(st.say)) + '</span></p>' : '') +
+    (traceHasState(p) ? '<div class="trstate"><div><h4>変数</h4>' + vars + '</div><div><h4>画面</h4><div class="console">' + (TR.out ? esc(TR.out) : '<span class="muted">（まだ何も出ていない）</span>') + '<i class="caret"></i></div></div></div>' : '') +
     act + '</div>';
 }
 
@@ -7506,6 +7550,379 @@ document.addEventListener('keydown', e => {
   if (k === 'o' || k === 'arrowleft') { e.preventDefault(); sprintAnswer(true); }
   if (k === 'x' || k === 'arrowright') { e.preventDefault(); sprintAnswer(false); }
 });
+
+/* ============ 用語とルールの辞書 ============
+   k: 見出し, m: 本文の中で見つける言葉, d: 意味, r: くわしいルール, t: 試験のワナ, ex: 例 */
+const GLOSS = [
+/* --- Java の基本 --- */
+{k:'JVM', m:['JVM'], d:'Java のプログラムを動かす「実行係」。.class ファイル（バイトコード）を読んで、その OS の上で動かす。', r:['Windows・Mac・Linux など、OS ごとに JVM が用意されている','だから同じ .class ファイルが、どの OS でも動く'], t:'OS ごとにソースを書き直す必要はない。'},
+{k:'javac', m:['javac'], d:'ソースファイル（.java）をコンパイルして .class ファイルを作るコマンド。', r:['javac には「ファイル名」を渡す：javac Main.java','文法の間違いはここで「コンパイルエラー」として見つかる'], t:'java コマンドとの違い（ファイル名 か クラス名 か）がよく出る。', ex:'javac Main.java   // Main.class ができる\njava Main         // 実行（拡張子なし）'},
+{k:'java コマンド', m:['java コマンド','java Main'], d:'クラスを実行するコマンド。', r:['渡すのは「クラス名」。.class は付けない','うしろに書いた文字は args に入る','java Main.java と書くと、コンパイルなしで直接実行できる（ソースファイルモード）'], t:'java Main.class はエラー。', ex:'java Main a b   // args = {"a", "b"}'},
+{k:'main メソッド', m:['main メソッド','main'], d:'プログラムの入口。JVM が最初に呼ぶメソッド。', r:['形は public static void main(String[] args)','String... args（可変長引数）でもよい','引数の名前（args）は自由','オーバーロードした main(int) なども書けるが、入口になるのは String[] 版だけ'], t:'static がない、戻り値が int、Main（大文字）などは入口にならない。'},
+{k:'args', m:['args'], d:'main メソッドが受け取る、コマンドで渡した文字列の配列。', r:['中身はいつも String','クラス名のうしろの文字だけが入る','何も渡さなければ長さ 0 の配列（null ではない）'], t:'数字を渡しても "3" という文字列。足し算には Integer.parseInt が必要。'},
+{k:'パッケージ', m:['パッケージ','package'], d:'クラスを分けて整理する「フォルダ」のような仕組み。', r:['package 文はファイルの先頭に1つだけ','並び順は package → import → class','書かなければ「無名パッケージ」に入る'], t:'import より後に package を書くとコンパイルエラー。'},
+{k:'import', m:['import'], d:'ほかのパッケージのクラスを、短い名前で使えるようにする宣言。', r:['java.util.* の * はそのパッケージ直下だけ（下のパッケージは含まない）','java.lang と同じパッケージのクラスは import 不要','static import でクラスの static メンバーを名前だけで使える'], t:'import java.util.*; では java.util.function のクラスは使えない。'},
+{k:'java.lang', m:['java.lang'], d:'自動で import される基本のパッケージ。', r:['String・Math・System・Integer・Object・各種例外などが入っている'], t:'ArrayList や List は java.util なので import が必要。'},
+
+/* --- データ型と文字列 --- */
+{k:'基本データ型', m:['基本データ型','プリミティブ型'], d:'値そのものを入れる型。byte・short・int・long・float・double・char・boolean の8つ。', r:['整数の数値は何も付けないと int、小数は double','long は 100L、float は 1.5f のように書く','小さい型 → 大きい型は自動で変換される（型の拡大）'], t:'float f = 1.5; はコンパイルエラー（1.5 は double）。'},
+{k:'型の拡大', m:['型の拡大','自動変換','暗黙の型変換'], d:'小さい型の値を、大きい型の変数にそのまま入れられること。', r:['byte → short → int → long → float → double','char → int も自動','逆（大 → 小）はキャストが必要'], t:'オーバーロードでは「ぴったり → 型の拡大 → ボクシング」の順に選ばれる。'},
+{k:'キャスト', m:['キャスト'], d:'型を変えること。(int) 3.9 のように ( ) で型を書く。', r:['double → int は小数点以下を切り捨て（四捨五入ではない）','参照型のキャストは、中身の型が合わないと実行時に ClassCastException','x += 2.5 のような複合代入は、自動でキャストされる'], t:'(int) 3.9 は 3。(double) a / b は「a を先に double にしてから割る」。', ex:'int a = 7, b = 2;\ndouble d = a / b;          // 3.0\ndouble e = (double) a / b; // 3.5'},
+{k:'char', m:['char'], d:'1文字を表す型。\'A\' のようにシングルクォートで書く。中身は文字コード（数値）。', r:['char どうし、char と int の + は足し算になる（文字列にはならない）','char 変数を ++ すると次の文字になる'], t:'"Java".length() + "Java".charAt(0) は 4 + 74 = 78。'},
+{k:'var', m:['var'], d:'ローカル変数の型を、右辺から自動で決めてもらう書き方。', r:['ローカル変数（メソッドの中）だけで使える','宣言と同時に値を入れる必要がある','var x = null; はコンパイルエラー（型が決まらない）'], t:'フィールドや引数、戻り値には使えない。'},
+{k:'String', m:['String'], d:'文字列の型。一度作ると中身が変わらない（不変）。', r:['toUpperCase・replace・concat・substring などは「新しい文字列」を返すだけ','結果を変数で受け取らないと消える','中身の比較は equals、== は同じ物かどうか'], t:'s.toUpperCase(); だけ書いても s は変わらない。', ex:'String s = "java";\ns.toUpperCase();      // s は "java" のまま\ns = s.toUpperCase();  // ここで "JAVA" に'},
+{k:'不変', m:['不変','イミュータブル'], d:'作ったあとで中身を変えられないこと。String や record がそう。', r:['「変える」メソッドは、新しいオブジェクトを返す','元のオブジェクトはそのまま'], t:'戻り値を受け取っていない行は、実質「何もしていない」。'},
+{k:'StringBuilder', m:['StringBuilder'], d:'中身を書き換えられる文字列。', r:['append・insert・delete・replace・reverse は自分自身を書き換える','戻り値も同じ StringBuilder なので、チェーンでつなげられる','equals は中身ではなく「同じ物か」を比べる（オーバーライドされていない）'], t:'String と違い、戻り値を受け取らなくても変わる。'},
+{k:'substring', m:['substring'], d:'文字列の一部を取り出すメソッド。', r:['substring(a, b) は a から b の「手前」まで（b は含まない）','substring(a) は a から最後まで','番号は 0 から','範囲外の番号は StringIndexOutOfBoundsException'], t:'"Java".substring(1, 3) は "av"（長さは b - a = 2）。'},
+{k:'charAt', m:['charAt'], d:'n 番目の1文字（char）を取り出すメソッド。', r:['番号は 0 から','戻り値は char（String ではない）'], t:'charAt の結果を数値と + すると足し算になる。'},
+{k:'indexOf', m:['indexOf'], d:'文字や文字列が最初に出てくる番号を返すメソッド。', r:['番号は 0 から','見つからなければ -1'], t:'見つからないときの 0 と -1 を取り違えやすい。'},
+{k:'equals', m:['equals'], d:'中身が同じかどうかを比べるメソッド。', r:['String の equals は文字の並びを比べる','StringBuilder の equals は == と同じ（同じ物か）'], t:'new String("hi") == "hi" は false、equals なら true。'},
+{k:'==（参照の比較）', m:['=='], d:'基本データ型では値の比較、参照型では「同じオブジェクトを指しているか」の比較。', r:['文字列リテラル "hi" どうしは同じ物を共有するので == が true になることがある','new で作ると必ず別の物'], t:'文字列の中身は equals で比べる。'},
+{k:'テキストブロック', m:['テキストブロック'], d:'""" で囲んで、複数行の文字列をそのまま書ける書き方（Java 15〜）。', r:['開始の """ のあとは改行が必要','共通の字下げは自動で取り除かれる'], t:'""" と同じ行に文字を書き始めるとコンパイルエラー。'},
+
+/* --- 演算子と分岐 --- */
+{k:'整数の割り算', m:['整数の割り算','int どうしの割り算'], d:'int ÷ int の結果は int。小数点以下は切り捨て。', r:['7 / 2 は 3','片方が double なら double の計算（7 / 2.0 は 3.5）'], t:'double d = 7 / 2; は 3.0（先に 3 になってから double に）。'},
+{k:'余り（%）', m:['余り'], d:'割った余りを求める演算子。', r:['10 % 3 は 1','答えの符号は、割られる数と同じ（-7 % 3 は -1）','偶数の判定は n % 2 == 0'], t:'マイナスの余りが出る問題に注意。'},
+{k:'インクリメント', m:['インクリメント','デクリメント','++','--'], d:'変数を 1 増やす（++）・減らす（--）演算子。', r:['前置（++x）：増やしてから、その値を使う','後置（x++）：今の値を使ってから、増やす','式の中に何個あっても、左から順に処理する'], t:'x = x++; は x が変わらない（取り出した値で上書き）。', ex:'int x = 2;\nint y = x++ * 3;  // y = 6, x = 3\nint z = ++x;      // x = 4, z = 4'},
+{k:'前置', m:['前置'], d:'++x のように前に書く形。「増やしてから使う」。', r:['式に渡される値は、増やしたあとの値']},
+{k:'後置', m:['後置'], d:'x++ のように後ろに書く形。「使ってから増やす」。', r:['式に渡される値は、増やす前の値','while (n-- > 0) は、条件が false でも最後に減る']},
+{k:'複合代入', m:['複合代入','+='], d:'a += b のように、計算と代入をまとめた書き方。', r:['a = (a の型)(a + b) と同じ。自動でキャストされる','byte b = 10; b += 1; は OK、b = b + 1; はエラー'], t:'int x = 10; x += 2.5; は 12（エラーにならない）。'},
+{k:'演算子の優先順位', m:['優先順位'], d:'どの計算を先にするかの決まり。', r:['++ -- ! → * / % → + - → 比較（< > <= >=）→ == != → & → | → && → || → ?: → = += など','同じ強さなら左から','迷ったら ( ) を補って読む'], t:'"5" + 5 * 2 は "510"（* が先）。'},
+{k:'短絡評価', m:['短絡評価','ショートサーキット'], d:'左側だけで答えが決まったら、右側を実行しないこと。', r:['&&：左が false なら右を見ない','||：左が true なら右を見ない','& と | は必ず両方実行する'], t:'右側に ++x や 10 / x があると、実行されるかどうかで答えが変わる。'},
+{k:'条件演算子', m:['条件演算子','三項演算子'], d:'条件 ? 値1 : 値2 の形で、条件によって値を選ぶ。', r:['true なら値1、false なら値2','選ばれなかった方は実行されない（++ なども起きない）','つながっていても、上（左）から1つずつ'], t:'x += y % 5 > 2 ? ++y : y--; のように代入とまざると読みにくい。( ) を補う。'},
+{k:'switch', m:['switch'], d:'値によって処理を分ける文。', r:['使える型：int 以下の整数・char・String・enum（とラッパー）','long・float・double・boolean は使えない','case の値は重複できない'], t:'case: 形式は break がないと下へ流れ落ちる。'},
+{k:'フォールスルー', m:['フォールスルー','流れ落ち'], d:'case: 形式の switch で break がないと、下の case の処理も続けて実行されること。', r:['一致した case から始まり、break か switch の終わりまで進む','default が途中にあっても、上から順に流れる'], t:'「どの case から入るか」と「どこで止まるか」を分けて考える。'},
+{k:'switch 式', m:['switch 式','アロー'], d:'値を返す switch。case X -> 値; の形（Java 14〜）。', r:['-> 形式はフォールスルーしない（break 不要）','case "A", "B" -> のように複数の値を並べられる','{ } の中で値を返すときは yield','すべての場合をカバーしないとコンパイルエラー（default など）','最後に ; が必要'], t:'switch 式の } のあとの ; 忘れはコンパイルエラー。'},
+{k:'yield', m:['yield'], d:'switch 式の { } ブロックの中から、値を返すキーワード。', r:['return ではなく yield を使う']},
+
+/* --- 繰り返しと配列 --- */
+{k:'for 文', m:['for 文'], d:'回数を決めて繰り返す文。', r:['順番：初期化 → 条件 → 中身 → 更新（i++）→ 条件 → …','( ) の3つはどれも省略できる（for (;;) は無限ループ）','( ) の中で宣言した変数は for の外で使えない','for (…); のように ; を付けると、中身が空のループになる'], t:'< と <= で回数が1回変わる。'},
+{k:'拡張 for 文', m:['拡張 for','拡張for'], d:'for (型 x : 配列) の形で、要素を先頭から1つずつ取り出す。', r:['x に入るのは「番号」ではなく「中身」','x に代入しても配列は変わらない（コピーだから）'], t:'番号が必要なら普通の for を使う。'},
+{k:'while 文', m:['while'], d:'条件が true の間、繰り返す文。', r:['最初に条件を調べる。最初から false なら1回も実行しない','条件は boolean だけ（int は不可）','while (false) { … } は中身が到達不能でコンパイルエラー'], t:'条件の中の ++ / -- がいつ起きるかに注意。'},
+{k:'do-while 文', m:['do-while'], d:'先に1回実行してから、条件を調べる繰り返し。', r:['最低1回は必ず実行される','最後の while (…) のあとに ; が必要'], t:'条件が最初から false でも1回は動く。'},
+{k:'break', m:['break'], d:'今いるループ（または switch）を抜ける。', r:['二重ループの内側の break は、内側だけを抜ける','ラベル付き break outer; で外側ごと抜けられる','同じブロックで break の直後に書いた文はコンパイルエラー（到達不能）'], t:'「プログラムを終える」ではない。'},
+{k:'continue', m:['continue'], d:'今回の残りを飛ばして、次の回へ進む。', r:['for なら更新（i++）へ、while / do-while なら条件チェックへ','continue outer; は外側のループの次の回へ'], t:'ループ自体は終わらない。'},
+{k:'ラベル', m:['ラベル','outer'], d:'ループに付ける名前。outer: for (…) のように書く。', r:['break ラベル名; でそのループごと抜ける','continue ラベル名; でそのループの次の回へ']},
+{k:'配列', m:['配列'], d:'同じ型の値を、番号付きでまとめて持つ入れ物。', r:['番号は 0 から length - 1 まで','長さはあとから変えられない','new int[3] の中身は 0（boolean は false、参照型は null）','配列の変数は「場所」を覚えるだけ。= で代入すると同じ配列を共有する'], t:'範囲外の番号は ArrayIndexOutOfBoundsException（実行時）。'},
+{k:'length', m:['length'], d:'配列の要素数。', r:['配列は a.length（カッコなし）','String は s.length()（カッコあり）','ArrayList は list.size()'], t:'3つの書き方の違いがそのまま問題になる。'},
+{k:'ArrayList', m:['ArrayList'], d:'あとから要素を増やしたり減らしたりできるリスト（java.util）。', r:['add(x) は最後に、add(i, x) は i 番目に割り込む','remove(int) は番号で、remove(Object) は中身で消す','消すと、うしろの要素が前に詰まる','要素数は size()'], t:'ループ中に remove すると、詰まった要素を1つ飛ばすことがある。'},
+
+/* --- クラス --- */
+{k:'クラス', m:['クラス'], d:'オブジェクトの設計図。フィールド（データ）とメソッド（動き）をまとめたもの。', r:['new で設計図から実物（インスタンス）を作る','public クラスは1ファイル1つまで、ファイル名と同じ名前']},
+{k:'インスタンス', m:['インスタンス','オブジェクト'], d:'クラス（設計図）から new で作った実物。', r:['インスタンスごとに、自分のフィールドを持つ','変数はインスタンスの「場所」を覚えている（参照）']},
+{k:'フィールド', m:['フィールド'], d:'クラスの中に書く変数。インスタンスのデータ。', r:['何も入れなくても初期値が入る（int は 0、boolean は false、参照型は null）','フィールドの参照は「変数の型」で決まる（オーバーライドされない）'], t:'ローカル変数には初期値が入らない（入れないで使うとコンパイルエラー）。'},
+{k:'ローカル変数', m:['ローカル変数'], d:'メソッドやブロックの中で宣言した変数。', r:['自動では初期化されない','有効範囲は宣言した { } の中だけ']},
+{k:'メソッド', m:['メソッド'], d:'クラスの中に書く「処理のまとまり」。呼ぶと中身が実行される。', r:['呼ぶと中へジャンプし、終わると呼んだ場所の続きへ戻る','return で値を返す（void なら値なし）']},
+{k:'引数', m:['引数'], d:'メソッドに渡す値。', r:['基本データ型は値のコピーが渡る','参照型は「場所」のコピーが渡る（同じ物を指す）'], t:'メソッドの中で引数に new を代入しても、呼び出し元の変数は変わらない。'},
+{k:'値渡し', m:['値渡し','値のコピー'], d:'メソッドに渡すとき、値をコピーして渡すこと。Java はいつもこれ。', r:['int などは数そのものをコピー','参照型は「場所」をコピー。だから中身の変更は呼び出し元にも届く','でも、引数に別の物を代入しても呼び出し元には届かない']},
+{k:'参照', m:['参照','参照型'], d:'オブジェクトそのものではなく、オブジェクトの「場所」を覚えている変数の型。String・配列・クラスなど。', r:['= で代入すると、同じ物を指す変数が増えるだけ','null は「何も指していない」'], t:'Cup c = a; でカップは増えない。'},
+{k:'null', m:['null'], d:'参照型の変数が、何も指していない状態。', r:['null に対してメソッドやフィールドを使うと NullPointerException','println(null の変数) は "null" と表示されるだけ','"" + null は "null"']},
+{k:'return', m:['return'], d:'値を呼び出し元に返して、メソッドを終える。', r:['void のメソッドでも return; は書ける','return の値はその時点で決まる','finally があれば、return の前に finally が動く'], t:'finally で変数を変えても、返る値は変わらない（finally に return がある場合を除く）。'},
+{k:'void', m:['void'], d:'メソッドが値を返さないことを表す。', r:['コンストラクタには void も含めて戻り値の型を書かない']},
+{k:'static', m:['static'], d:'クラスに1つだけあり、インスタンスを作らなくても使えるもの。', r:['static フィールドは全インスタンスで共有','static メソッドは クラス名.メソッド名() で呼べる','static メソッドの中では this や static でないフィールドは使えない','static ブロックはクラスが読み込まれたとき1回だけ動く（main より前）'], t:'static メソッドはオーバーライドされない（隠蔽）。'},
+{k:'コンストラクタ', m:['コンストラクタ'], d:'new したときに自動で動く、初期化のための特別なメソッド。', r:['名前はクラスと同じ、戻り値の型は書かない（void も付けない）','1つも書かなければ、引数なしのデフォルトコンストラクタが自動で作られる','引数ありだけ書くと、デフォルトは作られない','1行目は this(…) か super(…)。書かなければ super() が自動で入る','static は付けられない'], t:'void Box() は名前が同じだけの普通のメソッド。'},
+{k:'デフォルトコンストラクタ', m:['デフォルトコンストラクタ'], d:'コンストラクタを1つも書かなかったときに、自動で作られる引数なしのコンストラクタ。', r:['自分で1つでも書くと作られない']},
+{k:'this', m:['this'], d:'「自分自身のインスタンス」。', r:['this.x はフィールドの x（引数と同じ名前のとき必要）','this(…) は同じクラスの別のコンストラクタを呼ぶ。コンストラクタの1行目だけ','static メソッドの中では使えない'], t:'this(…) と super(…) は同時に書けない（どちらも1行目だから）。'},
+{k:'初期化ブロック', m:['初期化ブロック','インスタンス初期化'], d:'クラスの中に { } だけで書くブロック。new するたびに動く。', r:['順番：フィールドの初期値・初期化ブロック（書いた順）→ コンストラクタの本体','this(…) で別のコンストラクタを呼んでも、初期化は1回だけ'], t:'コンストラクタより先に動く。'},
+{k:'static ブロック', m:['static ブロック','static 初期化'], d:'static { } と書くブロック。クラスが読み込まれたときに1回だけ動く。', r:['main よりも前に動く','static フィールドの初期化と、書いた順に動く']},
+{k:'オーバーロード', m:['オーバーロード'], d:'同じ名前で、引数の型・数・順番が違うメソッドを並べること。', r:['見られるのは引数の型・数・順番だけ','戻り値の型や引数の名前だけ違うのはダメ（コンパイルエラー）','選ばれる順：ぴったり → 型の拡大 → ボクシング → 可変長引数'], t:'byte を渡すと f(int) が f(Integer) より優先される。'},
+{k:'ボクシング', m:['ボクシング','オートボクシング'], d:'int ⇔ Integer のように、基本データ型とラッパークラスを自動で変換すること。', r:['オーバーロードの選択では、型の拡大より後回し']},
+{k:'可変長引数', m:['可変長引数'], d:'int... a のように書き、いくつでも引数を受け取れる。中では配列になる。', r:['0個でも呼べる','引数リストの最後に1つだけ']},
+{k:'アクセス修飾子', m:['アクセス修飾子','private','protected','public'], d:'どこから使えるかを決める印。', r:['public：どこからでも','protected：同じパッケージ＋サブクラス','何も書かない：同じパッケージだけ','private：同じクラスの中だけ'], t:'オーバーライドでは、アクセス修飾子を狭くできない（広くするのは OK）。'},
+{k:'カプセル化', m:['カプセル化'], d:'フィールドを private にして、メソッド経由で使わせること。'},
+
+/* --- 継承とインタフェース --- */
+{k:'継承', m:['継承','extends'], d:'親クラスのフィールドやメソッドを引き継いで、子クラスを作ること。', r:['extends できるのは1つだけ（単一継承）','書かなければ Object を継承','private メンバーは引き継いでも、子から直接は見えない','子を new すると、まず親のコンストラクタが動く'], t:'final クラスは継承できない。'},
+{k:'オーバーライド', m:['オーバーライド'], d:'親のメソッドを、子クラスで同じ形のまま書き直すこと。', r:['名前・引数は同じ。戻り値は同じか、その子の型','アクセス修飾子は同じか広く','親より広いチェック例外は throws できない','final・static・private のメソッドはオーバーライドできない','@Override を付けると、なっていないときにコンパイルエラーで教えてくれる'], t:'呼ばれるのは「中身（new したもの）」の版。'},
+{k:'ポリモーフィズム', m:['ポリモーフィズム','多態性'], d:'同じ呼び方でも、中身（実際のクラス）によって違う動きをすること。', r:['メソッドは中身で決まる','フィールドは変数の型で決まる','親のメソッドの中から呼んだメソッドも、中身のオーバーライドが動く'], t:'合言葉は「メソッドは中身、フィールドは見た目（型）」。'},
+{k:'super', m:['super'], d:'親クラスのこと。', r:['super.メソッド() で親の版を呼ぶ','super(…) で親のコンストラクタを呼ぶ（1行目だけ）','書かなくても、コンストラクタの1行目には super() が入る']},
+{k:'abstract', m:['abstract','抽象クラス','抽象メソッド'], d:'「未完成」の印。抽象クラスは new できない。', r:['抽象メソッドは中身を書かず ; で終える','抽象メソッドが1つでもあるクラスは abstract にする','抽象クラスにもコンストラクタは書ける','型としては使える（Animal a = new Dog();）','子クラスは、すべての抽象メソッドを書かないと自分も abstract'], t:'new Shape() のように直接 new するとコンパイルエラー。'},
+{k:'インタフェース', m:['インタフェース','interface','implements'], d:'「このメソッドを持っています」という約束。', r:['implements はいくつでもできる','メソッドは何も付けなければ public abstract','default メソッドは中身を持てる','フィールドは自動で public static final（定数）','インタフェースどうしは extends で、複数継承できる'], t:'インタフェースは new できない。'},
+{k:'default メソッド', m:['default メソッド'], d:'インタフェースの中に書ける、中身付きのメソッド。', r:['実装クラスで書かなくても使える','オーバーライドするときは public を付ける']},
+{k:'final', m:['final'], d:'「これ以上変えられない」の印。', r:['final 変数：一度入れたら変えられない','final メソッド：オーバーライドできない','final クラス：継承できない']},
+{k:'instanceof', m:['instanceof'], d:'変数の中身が、その型（またはその子）かどうかを調べる演算子。', r:['o instanceof String s が true なら、s を String として使える（パターンマッチング）','null instanceof X は false'], t:'false のときは s は使えない。'},
+{k:'record', m:['record'], d:'データを入れるための簡単なクラス。record Point(int x, int y) { } と書く（Java 16〜）。', r:['( ) に書いたものが private final フィールドになる','x() のようなアクセサ、equals・hashCode・toString が自動で作られる','フィールドはあとから変えられない','継承はできない（暗黙に final）が、インタフェースは実装できる'], t:'getX() ではなく x() で取り出す。'},
+{k:'ラムダ式', m:['ラムダ式','ラムダ'], d:'引数 -> 処理 の形で書く、名前のない小さなメソッド。', r:['関数型インタフェース（抽象メソッドが1つ）の変数に入れる','引数の型は省略できる。引数が1つなら ( ) も省略できる','処理が1文なら { } と return を省略できる','中で使うローカル変数は、あとで値を変えてはいけない（実質的に final）'], t:'書いただけでは実行されない。apply・test などを呼んで初めて動く。'},
+{k:'関数型インタフェース', m:['関数型インタフェース'], d:'抽象メソッドが1つだけのインタフェース。ラムダ式で中身を書ける。', r:['Function<T, R>：apply（受け取って返す）','Predicate<T>：test（true/false を返す）','Supplier<T>：get（引数なしで返す）','Consumer<T>：accept（受け取るだけ）']},
+{k:'Function', m:['Function'], d:'T を受け取って R を返す関数型インタフェース。実行は apply。'},
+{k:'Predicate', m:['Predicate'], d:'T を受け取って true/false を返す関数型インタフェース。実行は test。', r:['ArrayList の removeIf(…) に渡す']},
+
+/* --- 例外 --- */
+{k:'例外', m:['例外'], d:'実行中に起きた「想定外の出来事」。起きると、その場の処理を中断して外へ飛ぶ。', r:['catch が見つかるまで、呼び出し元へさかのぼる','どこにも catch がなければプログラムが止まる','例外が起きた行より下の try の中は実行されない'], t:'Error（OutOfMemoryError など）は、ふつう catch しない。'},
+{k:'チェック例外', m:['チェック例外'], d:'Exception の仲間のうち、RuntimeException 以外。IOException など。', r:['throws で宣言するか、try-catch で処理しないとコンパイルエラー'], t:'throw new Exception() を throws なしで書くとコンパイルエラー。'},
+{k:'非チェック例外', m:['非チェック例外','RuntimeException'], d:'RuntimeException とその仲間。処理を書かなくてもコンパイルできる。', r:['NullPointerException・ArithmeticException・ArrayIndexOutOfBoundsException・ClassCastException・IllegalArgumentException（NumberFormatException の親）など']},
+{k:'try', m:['try'], d:'例外が起きるかもしれない処理を囲むブロック。', r:['try のあとには catch か finally（どちらか、または両方）が必要','try-with-resources なら、どちらもなくてもよい']},
+{k:'catch', m:['catch'], d:'例外が起きたときの処理を書くブロック。', r:['上から順に調べ、型が合った最初の1つだけに入る','親の型の catch は、子の例外も受け止める','親を子より先に書くとコンパイルエラー（子に届かない）','multi-catch は catch (A | B e)。親子関係のものは並べられない','catch のあとは、try-catch の下へ普通に続く'], t:'「どの catch に入るか」は例外の親子関係で決まる。'},
+{k:'finally', m:['finally'], d:'例外があってもなくても、最後に必ず動くブロック。', r:['try や catch の中で return しても、その前に動く','1つの try に1つだけ','finally の中で return すると、try の return の値は捨てられる','catch がなくても、例外が外へ出る前に動く'], t:'return の値は先に決まり、finally で変数を変えても返る値は変わらない。'},
+{k:'throw', m:['throw'], d:'例外を投げる文。throw new 例外クラス(…);', r:['投げた時点で、その下の処理は実行されない']},
+{k:'throws', m:['throws'], d:'「このメソッドは例外を投げるかもしれない」と宣言するもの。', r:['チェック例外を外に出すときに必要','書いても必ず投げるとは限らない'], t:'throw（投げる）と throws（宣言）の違いが出る。'},
+{k:'try-with-resources', m:['try-with-resources'], d:'try ( ) の中で開いたリソースを、自動で close してくれる書き方。', r:['( ) に書けるのは AutoCloseable を実装したものだけ','本体のあと、catch や finally より先に close される','複数あるときは、開けた逆の順番で閉じる'], t:'close の順番（逆順）がよく出る。'},
+{k:'NullPointerException', m:['NullPointerException'], d:'null に対してメソッドやフィールドを使ったときの例外（非チェック）。'},
+{k:'ArrayIndexOutOfBoundsException', m:['ArrayIndexOutOfBoundsException'], d:'配列の範囲外の番号を使ったときの例外（非チェック）。', r:['長さ 3 の配列の a[3] や a[-1]','コンパイルでは見つからず、実行時に起きる']},
+{k:'ArithmeticException', m:['ArithmeticException'], d:'int を 0 で割ったときなどの例外（非チェック）。', r:['double の 0.0 割りは例外にならず Infinity や NaN']},
+{k:'NumberFormatException', m:['NumberFormatException'], d:'数値にできない文字列を Integer.parseInt などで変換したときの例外。', r:['IllegalArgumentException の子（非チェック）']},
+{k:'ClassCastException', m:['ClassCastException'], d:'中身の型が合わないキャストをしたときの例外（非チェック）。'}
+];
+const GMAP = Object.fromEntries(GLOSS.map(g => [g.k, g]));
+
+/* ============ 問題をステップで確認（手作りの手順） ============
+   問題の id ごとに、なりきりCPU と同じ形の手順を書く。l はその問題の code の行番号（0 から）。
+   rule：くわしいルール（解説とヒントに出る） */
+const WALKS = {
+'c2-2':{rule:['String は不変。toUpperCase・concat・substring は新しい文字列を返すだけで、元の文字列は変わらない','結果を変数で受け取った行（s = …、s += …）だけが、変化として残る','拡張 for の w は配列の中身のコピー。w に何をしても配列は変わらない','s += char は「文字列 + 文字」なので連結になる'], steps:[
+{l:2, say:'3つの文字列が入った配列 words。', pre:{words:'{"cat","dog","owl"}'}},
+{l:3, say:'s は空の文字列から始めます。', pre:{s:'""'}},
+{l:4, say:'拡張 for。w に 1つ目の "cat"。', pre:{w:'"cat"'}},
+{l:5, ask:{q:'w.toUpperCase() のあと、w は？', o:['"cat"（変わらない）','"CAT"'], why:'String は不変。新しい "CAT" は作られるけれど、受け取っていないので捨てられます。'}},
+{l:6, ask:{q:'w.charAt(1) は？', o:["'a'","'c'","'t'"], why:'番号は 0 から。c=0、a=1。s は "a" に。'}, post:{s:'"a"'}},
+{l:7, ask:{q:'w.substring(2) を concat したあと、s は？', o:['"at"','"aat"','"acat"'], why:'"cat" の 2 番目から最後は "t"。結果を s で受け取っているので残ります。'}, post:{s:'"at"'}},
+{l:4, say:'w に 2つ目の "dog"。', pre:{w:'"dog"'}},
+{l:6, ask:{q:'s += w.charAt(1) のあと s は？', o:['"ato"','"atd"','"atg"'], why:'"dog" の 1 番目は o。'}, post:{s:'"ato"'}},
+{l:7, ask:{q:'concat(w.substring(2)) のあと s は？', o:['"atog"','"atodog"','"atoog"'], why:'"dog" の 2 番目から最後は "g"。'}, post:{s:'"atog"'}},
+{l:4, say:'w に 3つ目の "owl"。同じように w と l が付きます。', pre:{w:'"owl"'}},
+{l:7, ask:{q:'3回目が終わって s は？', o:['"atogwl"','"atogow"','"atogowl"'], why:'charAt(1) が w、substring(2) が "l"。'}, post:{s:'"atogwl"'}},
+{l:9, say:'ループが終わったので w は消えます。', pre:{w:null}, ask:{q:'words[0] は？', o:['"cat"','"CAT"'], why:'toUpperCase の結果はどこにも入れていないので、配列の中身も "cat" のまま。'}, out:'atogwl cat'}]},
+
+'c3-3':{rule:['後置 x++：今の値を式に渡してから、x を 1 増やす','前置 --x：先に x を 1 減らしてから、その値を式に渡す','1つの式の中では、左から順に ++ / -- を処理する（x の値は途中で変わり続ける）','* / % は + - より先','x += 条件 ? A : B は、まず条件演算子の値を決めてから x に足す。選ばれなかった方（y--）は実行されない'], steps:[
+{l:2, say:'x に 2。', pre:{x:2}},
+{l:3, say:'左から順に計算します。まず x++。', ask:{q:'x++ が式に渡す値は？', o:['2','3'], why:'後置は「使ってから増やす」。式には 2、x は 3 に。'}, post:{x:3}},
+{l:3, ask:{q:'2 * 3 は？（* は + より先）', o:['6','9'], why:'さっき渡した 2 に 3 をかけて 6。'}},
+{l:3, ask:{q:'次の --x が式に渡す値は？', o:['2','3','1'], why:'前置は「減らしてから使う」。今の x は 3 なので、2 にしてから 2 を渡す。'}, post:{x:2}},
+{l:3, ask:{q:'y は？', o:['8','9','6'], why:'6 + 2 = 8。'}, post:{y:8}},
+{l:4, ask:{q:'y % 5 > 2 は？', o:['true（8 % 5 は 3）','false'], why:'8 ÷ 5 の余りは 3。3 > 2 で true。'}},
+{l:4, ask:{q:'true なので ++y。式に渡る値は？', o:['9','8'], why:'前置なので先に y を 9 にしてから 9 を渡す。y-- の方は実行されません。'}, post:{y:9}},
+{l:4, ask:{q:'x += 9 のあと x は？', o:['11','12','10'], why:'2 + 9 = 11。'}, post:{x:11}},
+{l:5, say:'x と y を表示。', out:'11 9'}]},
+
+'c4-2':{rule:['while は、毎回のはじめに条件を調べる。false になった時点で中には入らない','i の進み方が毎回変わるときは、表（i・arr[i]・sum・steps）を書いて追う','条件演算子 ? : は、条件が true なら左、false なら右の値','i が配列の長さを超えても、条件で止まれば arr[i] は読まれず例外にならない'], steps:[
+{l:2, say:'番号は 0〜5。arr.length は 6。', pre:{arr:'[3, 1, 4, 1, 5, 9]'}},
+{l:3, say:'i・sum・steps はすべて 0。', pre:{i:0, sum:0, steps:0}},
+{l:5, ask:{q:'sum += arr[0] のあと sum は？', o:['3','1','0'], why:'arr[0] は 3。'}, post:{sum:3}},
+{l:6, ask:{q:'arr[0] の 3 は奇数。i は？', o:['2','1'], why:'偶数なら +1、奇数なら +2。'}, post:{i:2}},
+{l:7, say:'steps を 1 に。', pre:{steps:1}},
+{l:5, ask:{q:'i = 2。sum は？', o:['7','4','5'], why:'arr[2] は 4。3 + 4 = 7。'}, post:{sum:7}},
+{l:6, ask:{q:'4 は偶数。i は？', o:['3','4'], why:'偶数なので +1。7行目で steps も 2 に。'}, post:{i:3, steps:2}},
+{l:5, ask:{q:'i = 3。sum は？', o:['8','11','7'], why:'arr[3] は 1。7 + 1 = 8。'}, post:{sum:8}},
+{l:6, ask:{q:'1 は奇数。i は？', o:['5','4'], why:'+2 で 5。steps は 3 に。'}, post:{i:5, steps:3}},
+{l:5, ask:{q:'i = 5。sum は？', o:['17','13','14'], why:'arr[5] は 9。8 + 9 = 17。'}, post:{sum:17}},
+{l:6, ask:{q:'9 は奇数。i は？', o:['7','6'], why:'+2 で 7。steps は 4 に。'}, post:{i:7, steps:4}},
+{l:4, ask:{q:'7 < arr.length（6）は？', o:['false（ループ終了）','true'], why:'i は 7。条件で止まるので、範囲外の arr[7] は読まれず、例外にもなりません。'}},
+{l:9, say:'sum と steps を表示。', out:'17 4'}]},
+
+'c5-3':{rule:['参照型の変数は、オブジェクトの「場所」を覚えているだけ。Cup c = a; でカップは増えない','メソッドには、場所のコピーが渡る。from.ml を変えると、同じカップを指す a や c からも変わって見える','メソッドの中で from = new Cup(0) としても、変わるのは from という変数だけ。呼び出し元の a は元のカップを指したまま'], steps:[
+{l:11, say:'カップ①（300ml）を作り、a が指します。', pre:{'カップ①':'300ml（a）'}},
+{l:12, say:'カップ②（100ml）を作り、b が指します。', pre:{'カップ②':'100ml（b）'}},
+{l:13, ask:{q:'Cup c = a; で c は？', o:['a と同じカップ①を指す','カップ①のコピーを新しく作る'], why:'参照の代入は「同じ物を指す」だけ。new していないので、カップは増えません。'}, post:{'カップ①':'300ml（a, c）'}},
+{l:14, say:'pour(a, b, 50)。from はカップ①、to はカップ②を指します。', pre:{from:'カップ①', to:'カップ②'}},
+{l:6, ask:{q:'from.ml -= 50 のあと、カップ①は？', o:['250ml','300ml'], why:'from が指しているのは a と同じカップ①。中身が減ります。'}, post:{'カップ①':'250ml（a, c）'}},
+{l:7, ask:{q:'to.ml += 50 のあと、カップ②は？', o:['150ml','100ml'], why:'カップ②に 50 足します。'}, post:{'カップ②':'150ml（b）'}},
+{l:8, ask:{q:'from = new Cup(0) のあと、main の a は？', o:['カップ①を指したまま','新しい 0ml のカップを指す'], why:'変わるのは from という変数だけ。main の a には届きません。'}, post:{from:'新しいカップ（0ml）'}},
+{l:15, say:'pour(c, b, 50)。c はカップ①を指しているので、from もカップ①。', pre:{from:'カップ①', to:'カップ②'}},
+{l:6, ask:{q:'カップ①は？', o:['200ml','250ml','150ml'], why:'250 - 50 = 200。'}, post:{'カップ①':'200ml（a, c）'}},
+{l:7, ask:{q:'カップ②は？', o:['200ml','150ml'], why:'150 + 50 = 200。'}, post:{'カップ②':'200ml（b）'}},
+{l:16, say:'pour が終わって from と to は消えます。', pre:{from:null, to:null}, ask:{q:'a.ml、b.ml、c.ml の表示は？', o:['200 200 200','250 200 250','200 200 0'], why:'a と c は同じカップ①（200ml）、b はカップ②（200ml）。'}, out:'200 200 200'}]},
+
+'c6-3':{rule:['abstract クラスは new できないが、配列や変数の「型」としては使える','子クラスに書いていないメソッドは、親（さらに上の親）の版が使われる','親のメソッドの中から呼んだメソッドも、中身（new したクラス）のオーバーライドが動く','いちばん下の子から上へ探して、最初に見つかった版が使われる（Puppy → Dog → Animal）'], steps:[
+{l:17, say:'Animal 型の配列に Dog・Bird・Puppy を入れます。abstract クラスでも「型」としては使えます。', pre:{zoo:'[Dog, Bird, Puppy]', s:'""'}},
+{l:19, say:'1つ目。a の中身は Dog。', pre:{a:'Dog'}},
+{l:20, ask:{q:'a.speak() で動くのはどの行？ 行をタップ', line:[3], why:'speak は Dog に書いていないので、親の Animal の speak。'}},
+{l:3, ask:{q:'speak の中の sound() で動くのはどの行？ 行をタップ', line:[6], why:'中身は Dog。Dog が書いた sound が動きます。'}},
+{l:3, ask:{q:'legs() は？', o:['4（Animal の legs）','2'], why:'Dog は legs を書いていないので、親の 4。'}, post:{s:'"Wan4 "'}},
+{l:19, say:'2つ目。a の中身は Bird。', pre:{a:'Bird'}},
+{l:3, ask:{q:'Bird の legs() で動くのはどの行？ 行をタップ', line:[10], why:'Bird は legs をオーバーライドしています。'}},
+{l:3, ask:{q:'Bird の speak() の結果は？', o:['"Pi2"','"Pi4"'], why:'sound は "Pi"、legs は Bird の 2。'}, post:{s:'"Wan4 Pi2 "'}},
+{l:19, say:'3つ目。a の中身は Puppy。', pre:{a:'Puppy'}},
+{l:3, ask:{q:'Puppy の sound() で動くのはどの行？ 行をタップ', line:[13], why:'いちばん下のクラスから探します。Dog の sound ではなく Puppy の sound。'}},
+{l:3, ask:{q:'Puppy の legs() は？', o:['4','2'], why:'Puppy も Dog も legs を書いていないので、Animal の 4。'}, post:{s:'"Wan4 Pi2 Kyan4 "'}},
+{l:22, say:'trim() で最後の空白を取って表示。', pre:{a:null}, out:'Wan4 Pi2 Kyan4'}]},
+
+'c7-2':{rule:['finally は、try や catch の中で return しても、その前に必ず動く','return の値は、return の時点で決まって「控え」られる。finally が終わってから呼び出し元に返る','Integer.parseInt で数にできない文字列は NumberFormatException','-2 % 2 は 0。マイナスでも偶数'], steps:[
+{l:12, say:'r は空の文字列。', pre:{r:'""'}},
+{l:13, say:'1つ目は "4"。check("4") を呼びます。', pre:{s:'"4"'}},
+{l:3, say:'"4" は数値にできるので n = 4。', pre:{n:4}},
+{l:4, ask:{q:'return で返す値は？', o:['"E"（4 は偶数）','"O"'], why:'4 % 2 == 0 は true。'}},
+{l:4, ask:{q:'値 "E" を返す前に、次に実行されるのは？ 行をタップ', line:[8,7], why:'return しても finally は必ず動く。"E" を控えたまま、先に "." を表示。'}, out:'.'},
+{l:14, say:'戻ってきた "E" を r につなげます。', pre:{n:null, r:'"E"'}},
+{l:13, say:'2つ目は "a"。', pre:{s:'"a"'}},
+{l:3, ask:{q:'Integer.parseInt("a") はどうなる？', o:['NumberFormatException','0 になる'], why:'数値にできない文字列なので例外。catch へ。'}},
+{l:6, ask:{q:'catch で "X" を返す前に？', o:['finally で "." を表示','すぐに返す'], why:'catch の中の return でも、finally は必ず先に動きます。'}, post:{r:'"EX"'}, out:'.'},
+{l:13, say:'3つ目は "7"。奇数なので "O"。ここでも finally の "." が先に表示されます。r は "EXO" に。', pre:{s:'"7"', r:'"EXO"'}, out:'.'},
+{l:13, say:'4つ目は "-2"。', pre:{s:'"-2"'}, ask:{q:'-2 % 2 == 0 は？', o:['true → "E"','false → "O"'], why:'-2 ÷ 2 の余りは 0。マイナスでも偶数。finally の "." も表示。'}, post:{r:'"EXOE"'}, out:'.'},
+{l:16, say:'ループが終わったので s は消えます。', pre:{s:null}, ask:{q:'最後に表示される r は？ 画面全体はどうなる？', o:['....EXOE','.E.X.O.E','EXOE....'], why:'"." は check の中（finally）でその場で表示。r は最後にまとめて表示。'}, out:'EXOE'}]},
+
+'c7-3':{rule:['メソッドの中でメソッドを呼ぶと、呼び出しが積み重なる（main → depth(2) → depth(1) → depth(0)）','例外が起きると、catch が見つかるまで、積み重なった呼び出しを1段ずつ戻っていく','戻るとき、それぞれの段の finally が必ず動く（内側の段から順に）','例外が来た段では return も + 1 も行われない。print(depth(2)) の print も動かない'], steps:[
+{l:12, say:'main から depth(2) を呼びます。', pre:{'呼び出し中':'main → depth(2)'}},
+{l:3, say:'n = 2。in2 を表示。', pre:{n:2}, out:'in2 '},
+{l:5, ask:{q:'n は 0 ではない。depth(n - 1) で次に実行されるのは？ 行をタップ', line:[3,2], why:'depth(1) を呼ぶので、もう一度 depth の最初へ。+ 1 はまだ計算されません（答えが返ってくるのを待つ）。'}, post:{'呼び出し中':'main → depth(2) → depth(1)', n:1}},
+{l:3, say:'in1 を表示。', out:'in1 '},
+{l:5, say:'さらに depth(0) を呼びます。', pre:{'呼び出し中':'main → depth(2) → depth(1) → depth(0)', n:0}},
+{l:3, say:'in0 を表示。', out:'in0 '},
+{l:4, ask:{q:'n == 0 で例外！ depth(0) の中で、次に実行されるのは？ 行をタップ', line:[7,6], why:'catch はないが finally はある。外へ出る前に out0。'}, out:'out0 '},
+{l:5, say:'例外は depth(1) の「depth(n - 1) + 1」のところへ戻ってきました。', pre:{'呼び出し中':'main → depth(2) → depth(1)', n:1}, ask:{q:'+ 1 して return する？', o:['しない（例外のまま外へ）','する'], why:'例外が来た時点で、計算も return も中止。そのまま外へ伝わります。'}},
+{l:7, say:'depth(1) の finally。out1 を表示。', out:'out1 '},
+{l:7, say:'depth(2) も同じ。finally で out2 を表示。', pre:{'呼び出し中':'main → depth(2)', n:2}, out:'out2 '},
+{l:12, pre:{'呼び出し中':'main', n:null}, ask:{q:'main の print(depth(2)) は？', o:['実行されず catch へ','2 を表示'], why:'depth(2) は値を返せずに例外で終わったので、print は動きません。'}},
+{l:14, say:'catch を表示。', out:'catch'}]},
+
+'d2-5-2':{rule:['new したときの順番：フィールドの初期値・初期化ブロック（書いた順）→ コンストラクタの本体','this(…) で別のコンストラクタを呼ぶと、フィールドの初期化と初期化ブロックは「呼ばれた側」の本体の前に1回だけ行われる','this(…) から戻ってきたら、呼んだ側のコンストラクタの続きを実行する'], steps:[
+{l:17, say:'new A()。引数なしなので A() へ。'},
+{l:7, ask:{q:'A() の1行目は this(5)。初期化ブロックは何回動く？', o:['1回だけ','2回（A() と A(int) で1回ずつ）'], why:'this(…) で別のコンストラクタへ行く場合、初期化は呼ばれた側（A(int)）の本体の前で1回だけ行われます。'}},
+{l:1, say:'A(int n) の本体の前に、まずフィールドの初期値。x = 1。', pre:{x:1}},
+{l:3, ask:{q:'初期化ブロックで x は？', o:['11','10','1'], why:'1 + 10 = 11。'}, post:{x:11}},
+{l:4, say:'I11 を表示。', out:'I11 '},
+{l:11, say:'ここから A(int n) の本体。n は 5。', pre:{n:5}, ask:{q:'x += n のあと x は？', o:['16','5','15'], why:'11 + 5 = 16。'}, post:{x:16}},
+{l:12, say:'N16 を表示。', out:'N16 '},
+{l:8, say:'A(int n) が終わり、A() の続きに戻ります。', pre:{n:null}, ask:{q:'表示されるのは？', o:['C16','C1','C11'], why:'x は 16 のまま。'}, out:'C16 '}]}
+};
+
+
+/* ============ 用語の自動リンク ============ */
+const GTERMS = GLOSS.flatMap(g => (g.m || []).map(m => [m, g.k])).sort((a, b) => b[0].length - a[0].length);
+const isWch = c => !!c && /[A-Za-z0-9_]/.test(c);
+/* テキストの中から用語を探す。英語は単語の区切りを見る */
+function findTerm(t, m, from){
+  const ascA = /^[A-Za-z]/.test(m), ascZ = /[A-Za-z0-9]$/.test(m);
+  for (let i = t.indexOf(m, from); i >= 0; i = t.indexOf(m, i + 1)) {
+    if (ascA && isWch(t[i - 1])) continue;
+    if (ascZ && isWch(t[i + m.length])) continue;
+    return i;
+  }
+  return -1;
+}
+/* HTML の文字の部分だけに、用語ボタンを付ける（ボタンの中には付けない。1つの用語は1回だけ） */
+function glossify(html, used){
+  used = used || new Set();
+  let depth = 0;
+  return String(html).split(/(<[^>]+>)/).map(part => {
+    if (part[0] === '<') { if (/^<(button|a)\b/i.test(part)) depth++; else if (/^<\/(button|a)>/i.test(part)) depth = Math.max(0, depth - 1); return part; }
+    if (depth > 0 || !part) return part;
+    const marks = []; let t = part;
+    GTERMS.forEach(([m, k]) => {
+      if (used.has(k)) return;
+      const i = findTerm(t, m, 0); if (i < 0) return;
+      used.add(k); marks.push([k, t.substr(i, m.length)]);
+      t = t.slice(0, i) + '\u0001' + (marks.length - 1) + '\u0002' + t.slice(i + m.length);
+    });
+    return t.replace(/\u0001(\d+)\u0002/g, (_, n) => '<button class="gl" data-gl="' + esc(marks[n][0]) + '">' + marks[n][1] + '</button>');
+  }).join('');
+}
+/* 問題に出てくる用語（出てきた順） */
+function termsOf(text, max){
+  const found = [], seen = new Set(), t = String(text || '');
+  const hits = [];
+  GTERMS.forEach(([m, k]) => { if (seen.has(k)) return; const i = findTerm(t, m, 0); if (i >= 0) { seen.add(k); hits.push([i, k]); } });
+  hits.sort((a, b) => a[0] - b[0]).forEach(h => found.push(h[1]));
+  return found.slice(0, max || 12);
+}
+const qText = q => [q.q, q.hint, q.one, ...(q.flow || []), q.easy, q.tip, ...(q.notes || [])].filter(Boolean).join('\n');
+const glChips = keys => '<div class="glchips">' + keys.map(k => '<button class="glchip" data-gl="' + esc(k) + '">' + esc(k) + '</button>').join('') + '</div>';
+const ruleList = q => { const w = WALKS[q.id]; return w && w.rule ? w.rule : null; };
+function ruleCard(q, title){
+  const r = ruleList(q), used = new Set();
+  return r ? '<section class="card rulecard"><h3>' + I.book + (title || 'くわしいルール') + '</h3><ul>' + r.map(x => '<li>' + glossify(fmt(x), used) + '</li>').join('') + '</ul></section>' : '';
+}
+/* ヒントの下に付ける：ルールと用語 */
+function hintExtra(q){
+  const keys = termsOf([q.hint, ...(ruleList(q) || []), q.one].join('\n'), 6);
+  return ruleCard(q, 'このルールを思い出そう') + (keys.length ? '<div class="glbox"><span class="small muted">ルールを確認できる用語</span>' + glChips(keys) + '</div>' : '');
+}
+/* 解説の上と下に付ける */
+const walkBtn = q => '<button class="btn walkbtn wide" data-walk="' + q.id + '">' + I.cpu + '<span>ステップで確認する<small>' + (WALKS[q.id] ? 'なりきりCPU で1行ずつ（変数と画面つき）' : '解説の流れを1つずつ') + '</small></span></button>';
+function explainExtra(q){
+  const keys = termsOf(qText(q), 12);
+  return ruleCard(q) + (keys.length ? '<section class="card"><h3 style="font-size:.9rem;margin-bottom:8px" class="muted">この問題に出てくる用語・ルール</h3>' + glChips(keys) + '</section>' : '');
+}
+
+/* ---- 用語のシート ---- */
+function closeGloss(){ document.querySelectorAll('.gls').forEach(e => e.remove()); }
+function openGloss(k){
+  const g = GMAP[k]; if (!g) return;
+  closeGloss();
+  const used = new Set([g.k]);
+  const bg = document.createElement('div'); bg.className = 'sheet-bg gls'; bg.setAttribute('data-glclose', '');
+  const sh = document.createElement('section'); sh.className = 'sheet gls'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-label', g.k);
+  sh.innerHTML = '<div><div class="row" style="justify-content:space-between;align-items:flex-start"><div><span class="small muted">用語とルール</span><h2 style="font-size:1.2rem">' + esc(g.k) + '</h2></div><button class="qclose" data-glclose aria-label="閉じる">' + I.x + '</button></div>' +
+    '<p class="gld">' + glossify(fmt(g.d), used) + '</p>' +
+    (g.r ? '<section class="glr"><h3>くわしいルール</h3><ul>' + g.r.map(x => '<li>' + glossify(fmt(x), used) + '</li>').join('') + '</ul></section>' : '') +
+    (g.t ? '<p class="glt"><b>試験のワナ</b>' + glossify(fmt(g.t), used) + '</p>' : '') +
+    (g.ex ? '<h3 class="glh">例</h3>' + codeBlock(g.ex) : '') +
+    '<p class="small muted" style="margin:0">文の中の下線の言葉をタップすると、その用語に切りかわります。</p></div>';
+  document.body.append(bg, sh);
+  const btn = sh.querySelector('[data-glclose]'); if (btn) btn.focus({preventScroll:true});
+}
+
+/* ============ 問題をステップで確認 ============ */
+const strip = s => String(s || '').replace(/\*\*/g, '').replace(/`/g, '');
+/* 解説の文に出てくるコードの言葉から、いちばん近い行を探す */
+function guessLine(code, text, prev){
+  if (!code.length) return -1;
+  const toks = (strip(text).match(/"[^"]*"|'[^']*'|[A-Za-z_][\w.]*\(?|\d+/g) || []).filter(t => t.length >= 2 || /\d/.test(t));
+  if (!toks.length) return prev;
+  let best = prev, bs = 0;
+  code.forEach((l, k) => {
+    let sc = 0; toks.forEach(t => { if (l.includes(t)) sc += t.length > 3 ? 2 : 1; });
+    if (sc && k > prev) sc += .5;
+    if (sc > bs) { bs = sc; best = k; }
+  });
+  return bs >= 1.5 ? best : prev;
+}
+function walkFor(q){
+  const code = q.code ? q.code.split('\n') : [], W = WALKS[q.id];
+  let steps;
+  if (W) steps = W.steps.slice();
+  else { let prev = -1; steps = (q.flow || []).map(f => { prev = guessLine(code, f, prev); return {l:prev, say:strip(f)}; }); }
+  if (q.ans.length === 1) {
+    const a = q.ans[0];
+    steps.push({l:-1, final:true, ask:{q:'では、元の問題。答えはどれ？', o:[q.opts[a]].concat(q.opts.filter((_, j) => j !== a)), why:strip(q.one)}});
+  } else steps.push({l:-1, final:true, say:'元の問題の答えは ' + q.ans.map(j => '「' + q.opts[j] + '」').join('と') + '。' + strip(q.one)});
+  return {id:'w:' + q.id, qid:q.id, walk:true, hand:!!W, ch:q.ch, lv:q.lv, title:q.tag, sub:W ? 'なりきりCPU で1行ずつ' : '解説の流れを1つずつ', memo:strip(q.one), code, steps};
+}
+function walkStart(id){
+  const q = QMAP[id]; if (!q) return;
+  closeGloss();
+  TR = {p:walkFor(q), i:-1, vars:{}, old:{}, out:'', changed:[], asks:0, right:0, answered:null, ord:null, back:{view, y:window.scrollY}};
+  view = 'trace'; render(); window.scrollTo({top:0});
+}
+function walkBack(){
+  const b = TR && TR.back; TR = null;
+  view = b ? b.view : 'note'; render();
+  if (b) window.scrollTo({top:b.y});
+}
+const traceHasState = p => p.steps.some(s => s.pre || s.post || s.out);
+function walkIntroHTML(p, top){
+  const q = QMAP[p.qid], asks = p.steps.filter(s => s.ask).length;
+  return '<div class="stack trwrap">' + top + '</div></div>' +
+    '<section class="card trintro"><p class="qtext" style="margin:0">' + fmt(q.q) + '</p>' + (p.code.length ? '<pre class="code trcode">' + p.code.map(l => '<span class="l">' + esc(l) + '</span>').join('') + '</pre>' : '') +
+    '<ul class="trhow"><li>' + (p.hand ? '光っている行が「いま実行している行」。変数と画面が1行ごとに変わります' : '解説の流れを1つずつ進めます。関係のありそうな行が光ります') + '</li>' + (hasTap(p) ? '<li>「行をタップ」の質問では、次に実行される行をコードの中から直接タップします</li>' : '') + '<li>下線の言葉はタップすると、意味とルールが出ます</li><li>最後に、元の問題にもう一度答えます（質問は全部で ' + asks + ' 個）</li></ul></section>' +
+    ruleCard(q, 'この問題で使うルール') +
+    '<button class="btn cta wide" data-trnext>ステップを始める</button></div>';
+}
+function walkEnd(){
+  TR.gain = TR.right * 2 + 3; const lvB = level(P.xp).L; funDone(TR.gain); save();
+  TR.done = true; snd('end'); render(); window.scrollTo({top:0});
+  const fin = TR.p.steps[TR.p.steps.length - 1]; if (TR.lastOk && fin.ask) burst();
+  const lv = level(P.xp).L; if (lv > lvB) setTimeout(() => levelUp(lv), 700);
+}
+function walkDoneHTML(p){
+  const q = QMAP[p.qid], keys = termsOf(qText(q), 12);
+  return '<div class="stack"><section class="card big"><div class="num" style="font-size:2.4rem">' + TR.right + '<span style="font-size:1.1rem;color:var(--muted)"> / ' + TR.asks + '</span></div><h1>ステップ確認、完了！</h1><p class="muted" style="margin:4px 0 0">「' + esc(q.tag) + '」を最後まで追いかけました。' + (TR.lastOk ? '元の問題にも正解！' : '') + '</p></section>' +
+    '<section class="card memo"><h3 class="h3s">' + I.cpu + 'この問題で覚えること</h3><p>' + glossify(fmt(q.one)) + '</p></section>' +
+    ruleCard(q) +
+    (TR.out ? '<section class="card"><h3 class="h3s">画面に出たもの</h3><div class="console">' + esc(TR.out) + '</div></section>' : '') +
+    (keys.length ? '<section class="card"><h3 style="font-size:.9rem;margin-bottom:8px" class="muted">この問題に出てくる用語・ルール</h3>' + glChips(keys) + '</section>' : '') +
+    '<button class="btn cta wide" data-reviewone="' + q.id + '">この問題をもう一度解く</button>' +
+    '<button class="btn ghost wide" data-walk="' + q.id + '">もう一度ステップで確認</button>' +
+    '<button class="btn ghost wide" data-walkback>もとの画面にもどる</button></div>';
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button, [data-glclose]'); if (!b) return;
+  if (b.hasAttribute('data-glclose')) { closeGloss(); return; }
+  if (b.dataset.gl) { e.stopPropagation(); openGloss(b.dataset.gl); return; }
+  if (b.dataset.walk) { walkStart(b.dataset.walk); return; }
+  if (b.hasAttribute('data-walkback')) { walkBack(); return; }
+}, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.gls')) closeGloss(); });
 
 render();
 setTimeout(connectCloud, 0);
