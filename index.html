@@ -542,6 +542,7 @@ rt{font-family:var(--f-body);font-size:.55em;font-weight:500;color:var(--muted);
 .selyomi .sy-row{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;line-height:1.5}
 .selyomi .sy-w{font:600 .82rem var(--f-mono);opacity:.75;word-break:break-all}
 .selyomi .sy-y{font:800 1.05rem var(--f-display);letter-spacing:.02em}
+.selyomi .sy-m{font-size:.78rem;opacity:.85;line-height:1.45;margin:0 0 4px}
 .selyomi .sy-n{font-size:.78rem;opacity:.7}
 .selyomi .sy-act{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
 .selyomi .sy-act button{font:700 .76rem var(--f-display);color:var(--ink);background:var(--card);border:0;border-radius:999px;padding:5px 11px;cursor:pointer;min-height:30px}
@@ -10354,17 +10355,37 @@ function selPlace(r){
   selBox.style.top = top + 'px'; selBox.style.left = left + 'px';
 }
 function selHide(){ selBox.hidden = true; selWords = []; selGl = null; }
+const SYM = {
+  '!=':['ノットイコール','等しくない（ちがえば true）'], '==':['イコールイコール','等しい（同じなら true）。参照型では「同じオブジェクト（実体）を指しているか」をくらべる。中身が同じかは equals'],
+  '=':['イコール','代入（右の値を左の変数に入れる）'], '!':['ノット','true と false を反対にする'],
+  '&&':['アンドアンド','かつ（両方 true のとき true）。左が false なら右は実行しない'], '||':['オアオア','または（どちらかが true なら true）。左が true なら右は実行しない'],
+  '&':['アンド','かつ（左右とも必ず実行する）'], '|':['オア','または（左右とも必ず実行する）'], '^':['キャレット（排他的論理和）','どちらか一方だけ true のとき true'],
+  '++':['プラスプラス（インクリメント）','1 ふやす。前に付くと先にふやし、後ろに付くと使ってからふやす'], '--':['マイナスマイナス（デクリメント）','1 へらす。前置・後置のちがいは ++ と同じ'],
+  '+=':['プラスイコール','足してから代入（a += 2 は a = a + 2 とほぼ同じ）'], '-=':['マイナスイコール','引いてから代入'], '*=':['かけるイコール','かけてから代入'], '/=':['わるイコール','割ってから代入'], '%=':['あまりイコール','あまりを代入'],
+  '+':['プラス','足し算。片方が文字列なら文字列のつなげ算'], '-':['マイナス','引き算'], '*':['かける','かけ算'], '/':['わる','割り算。int どうしなら小数点以下は切り捨て'], '%':['あまり（剰余）','割ったあまり（7 % 3 は 1）'],
+  '<':['小なり','左が右より小さい'], '>':['大なり','左が右より大きい'], '<=':['小なりイコール','左が右以下'], '>=':['大なりイコール','左が右以上'],
+  '?':['はてな（三項演算子）','条件 ? 真のとき : 偽のとき'], ':':['コロン','三項演算子の区切り、switch の case、ラベルなど'],
+  '->':['アロー','ラムダ式の矢印、または switch の新しい書き方'], '::':['ダブルコロン（メソッド参照）','String::length のようにメソッドを渡す書き方'],
+  '"""':['トリプルクォート（テキストブロック）','複数行の文字列。最初の """ のあとは必ず改行する'], '...':['可変長引数','引数をいくつでも渡せる（中身は配列）'],
+  '<<':['左シフト','ビットを左にずらす'], '>>':['右シフト','ビットを右にずらす'], '>>>':['符号なし右シフト','ビットを右にずらし、左は 0 でうめる'], '~':['チルダ','ビットを反転する'], '@':['アット（アノテーション）','@Override などの印']
+};
+const SYM_RE = /"""|\.\.\.|>>>|->|::|\+\+|--|&&|\|\||==|!=|<=|>=|\+=|-=|\*=|\/=|%=|<<|>>|[!=&|^+\-*\/%<>?:~@]/;
+const TOK_RE = new RegExp('[A-Za-z][A-Za-z0-9]*|' + SYM_RE.source, 'g');
 function selUpdate(){
   const r = selRange(); if (!r) return selHide();
   const txt = r.toString().replace(/\s+/g, ' ').trim();
-  if (!txt || txt.length > 120 || !/[A-Za-z]{2}/.test(txt)) return selHide();
-  const seen = new Set(); selWords = (txt.match(/[A-Za-z][A-Za-z0-9]*/g) || []).filter(w => w.length >= 2 && !seen.has(w) && seen.add(w)).slice(0, 6);
+  if (!txt || txt.length > 120) return selHide();
+  const seen = new Set();
+  selWords = (txt.match(TOK_RE) || []).filter(w => (/^[A-Za-z]/.test(w) ? w.length >= 2 : SYM[w]) && !seen.has(w) && seen.add(w)).slice(0, 6);
   if (!selWords.length) return selHide();
+  const words = selWords.filter(w => /^[A-Za-z]/.test(w));
   const hit = GTERMS.find(([m]) => m === txt) || (selWords.length === 1 && GTERMS.find(([m]) => m === selWords[0]));
   selGl = hit ? hit[1] : null;
-  selBox.innerHTML = selWords.map(w => { const y = yomi(w);
+  selBox.innerHTML = selWords.map(w => {
+    if (SYM[w]) return '<div class="sy-row"><span class="sy-w">' + esc(w) + '</span><span class="sy-y">' + esc(SYM[w][0]) + '</span></div><div class="sy-m">' + esc(SYM[w][1]) + '</div>';
+    const y = yomi(w);
     return '<div class="sy-row"><span class="sy-w">' + esc(w) + '</span>' + (y ? '<span class="sy-y">' + esc(y) + '</span>' : '<span class="sy-n">読みの登録がありません</span>') + '</div>'; }).join('') +
-    ((canSpeak || selGl) ? '<div class="sy-act">' + (canSpeak ? '<button type="button" data-sysay>発音を聞く</button>' : '') + (selGl ? '<button type="button" data-sygl>用語の説明</button>' : '') + '</div>' : '');
+    (((canSpeak && words.length) || selGl) ? '<div class="sy-act">' + (canSpeak && words.length ? '<button type="button" data-sysay>発音を聞く</button>' : '') + (selGl ? '<button type="button" data-sygl>用語の説明</button>' : '') + '</div>' : '');
   selBox.hidden = false; selPlace(r);
 }
 document.addEventListener('selectionchange', () => { clearTimeout(selTimer); selTimer = setTimeout(selUpdate, 220); });
@@ -10374,7 +10395,7 @@ selBox.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') e.p
 selBox.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.hasAttribute('data-sysay')) {
-    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(selWords.join(' ')); u.lang = 'en-US'; u.rate = .85; speechSynthesis.speak(u); } catch(err) {}
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(selWords.filter(w => /^[A-Za-z]/.test(w)).join(' ')); u.lang = 'en-US'; u.rate = .85; speechSynthesis.speak(u); } catch(err) {}
   } else if (b.hasAttribute('data-sygl') && selGl) {
     const k = selGl; window.getSelection().removeAllRanges(); selHide(); openGloss(k);
   }
