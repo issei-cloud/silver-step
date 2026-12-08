@@ -483,6 +483,59 @@ section.sheet.gls{z-index:61}
 .glr ul{margin:0;padding-left:1.2em;display:grid;gap:5px;font-size:.88rem;line-height:1.6}
 .glt{margin:0;background:var(--cta-soft);border-radius:12px;padding:8px 12px;font-size:.86rem}
 .glt b{display:block;color:var(--cta);font:800 .8rem var(--f-display)}
+/* フリガナ */
+ruby{ruby-position:over}
+rt{font-family:var(--f-body);font-size:.55em;font-weight:500;color:var(--muted);letter-spacing:0;line-height:1.1;user-select:none;-webkit-user-select:none}
+.furi-on body,.furi-on{line-height:1.95}
+.furi-on .qtext,.furi-on .exp,.furi-on .trsay,.furi-on .trq,.furi-on .gld,.furi-on .glr2,.furi-on .art{line-height:2.05}
+.code rt,code rt,.opt rt,.tropt rt{font-size:.5em;letter-spacing:-.03em}
+.furi-code .code .l{line-height:2.25}
+.furi-code .code rt{color:color-mix(in srgb,var(--muted) 80%,transparent)}
+.btn rt,.seg rt,.navb rt,.chip rt{color:inherit;opacity:.75}
+/* 保存ボタン */
+.savebtn{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;border:1.5px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:6px 12px;font:800 .8rem var(--f-display);cursor:pointer;white-space:nowrap}
+.savebtn svg{width:16px;height:16px}
+.savebtn[aria-pressed="true"]{border-color:var(--xp);background:var(--xp-soft);color:var(--ink)}
+.savebtn[aria-pressed="true"] svg{color:var(--xp)}
+.savebtn.sm{padding:4px 10px;font-size:.74rem}
+.saverow{display:flex;align-items:center;gap:10px}
+/* ノートのタブ・保存・用語集・読みもの */
+.seg4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.seg4 button{padding:9px 4px;font-size:.86rem}
+.savh{font-size:.9rem;color:var(--muted);margin:6px 2px 0}
+.glcard h3{font-size:1.02rem}
+.glcard .gld{margin:6px 0 0}
+.glr2{margin:8px 0 0;padding-left:1.2em;display:grid;gap:4px;font-size:.88rem}
+.glcard .glt{margin-top:8px}
+.glcard .code{margin-top:8px}
+.savq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.savq .btn{font-size:.85rem;padding:9px 6px}
+.glsearch{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:14px;padding:11px 14px;font:500 .95rem var(--f-body);background:var(--card);color:var(--ink)}
+.glsearch:focus{outline:2px solid var(--brand);outline-offset:1px}
+.gllist{display:grid;gap:6px}
+.glrow{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:10px 40px 10px 14px;cursor:pointer;color:var(--ink);font:inherit}
+.glrow b{font:800 .95rem var(--f-display)}
+.glrow span{font-size:.8rem;color:var(--muted);line-height:1.6}
+.glrow[hidden]{display:none}
+.savedmark{position:absolute;top:10px;right:12px;color:var(--xp)}
+.savedmark svg{width:16px;height:16px}
+.artrow{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:12px 40px 12px 14px;cursor:pointer;color:var(--ink);font:inherit}
+.artrow b{font:800 1rem var(--f-display)}
+.artrow small{color:var(--muted);font-size:.8rem}
+.art{display:grid;gap:10px;font-size:.95rem}
+.art p{margin:0}
+.art .arth{font-size:1.05rem;margin:10px 0 0;padding-left:10px;border-left:4px solid var(--brand)}
+.art .arth4{font-size:.95rem;margin:4px 0 0}
+.art ul,.art ol{margin:0;padding-left:1.4em;display:grid;gap:4px}
+.art .code{margin:0}
+.art .tbl table{white-space:normal}
+.art .tbl th,.art .tbl td{white-space:normal;font-size:.85rem;line-height:1.6}
+.artpt{background:var(--xp-soft);border-radius:12px;padding:10px 14px;font-weight:700;font-size:.92rem}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px dashed var(--line)}
+.setrow:first-of-type{border-top:none}
+.setrow b{display:block;font:800 .92rem var(--f-display)}
+.setrow small{display:block;color:var(--muted);font-size:.78rem}
+@media (min-width:1000px){ body[data-view="article"] .app{max-width:780px} body[data-view="note"] .gllist{grid-template-columns:repeat(2,minmax(0,1fr))} }
 /* ===== 広い画面（Mac など）：横幅 1000px 以上 ===== */
 .kbdhint{display:none}
 @media (min-width:1000px){
@@ -7781,7 +7834,7 @@ const I = {
 
 /* ============ 進み具合（保存データ） ============ */
 const LKEY = 'silver-step-v1';
-const blank = () => ({v:1, updatedAt:0, xp:0, days:{}, qs:{}, found:[], conquered:[], exams:[], exam:null, fun:{}});
+const blank = () => ({v:1, updatedAt:0, xp:0, days:{}, qs:{}, found:[], conquered:[], exams:[], exam:null, fun:{}, saved:[]});
 let P = blank();
 try { const raw = JSON.parse(localStorage.getItem(LKEY) || 'null'); if (raw && raw.v === 1) P = Object.assign(blank(), raw); } catch(e) {}
 let cloud = {ref:null, state:'device', writing:false, again:false, timer:null};
@@ -7837,6 +7890,8 @@ function mergeP(a, b){
   const dayXp = Object.values(m.days).reduce((s, d) => s + (d.xp || 0), 0);
   m.xp = Math.max(a.xp || 0, b.xp || 0, dayXp);
   m.updatedAt = Math.max(a.updatedAt || 0, b.updatedAt || 0);
+  const sv = new Map(); [...(a.saved || []), ...(b.saved || [])].forEach(x => { const k = x.t + '|' + x.k; if (!sv.has(k) || sv.get(k).at < x.at) sv.set(k, x); });
+  m.saved = [...sv.values()];
   return m;
 }
 async function connectCloud(){
@@ -8047,8 +8102,8 @@ function paintTimer(){
 /* ============ 描画 ============ */
 function render(){
   const a = document.getElementById('app');
-  a.innerHTML = ({home:homeHTML, pick:pickHTML, play:playHTML, result:resultHTML, note:noteHTML, stats:statsHTML, today:todayHTML, examIntro:examIntroHTML, exam:examHTML, examResult:examResultHTML, fun:funHTML, sprint:sprintHTML, trace:traceHTML, traces:tracesHTML})[view]();
-  const tab = {home:'home', today:'home', examIntro:'pick', examResult:'pick', pick:'pick', play:'pick', result:'pick', note:'note', stats:'stats', fun:'fun', sprint:'fun', trace:'fun', traces:'fun'}[view];
+  a.innerHTML = ({home:homeHTML, pick:pickHTML, play:playHTML, result:resultHTML, note:noteHTML, stats:statsHTML, today:todayHTML, examIntro:examIntroHTML, exam:examHTML, examResult:examResultHTML, fun:funHTML, sprint:sprintHTML, trace:traceHTML, traces:tracesHTML, article:articleHTML})[view]();
+  const tab = {home:'home', today:'home', examIntro:'pick', examResult:'pick', pick:'pick', play:'pick', result:'pick', note:'note', stats:'stats', fun:'fun', sprint:'fun', trace:'fun', traces:'fun', article:'note'}[view];
   const nb = (k, label, icon, badge) => '<button class="navb" data-go="' + k + '"' + (tab === k ? ' aria-current="page"' : '') + '>' + icon + label + (badge ? '<span class="badge">' + badge + '</span>' : '') + '</button>';
   document.getElementById('nav').innerHTML = nb('home','ホーム',I.home) + nb('pick','学ぶ',I.learn) + nb('fun','あそぶ',I.game) + nb('note','ノート',I.book, P.found.length || '') + nb('stats','記録',I.chart);
   document.querySelector('.nav').hidden = view === 'play' || view === 'exam' || view === 'sprint' || view === 'trace';
@@ -8152,7 +8207,7 @@ function playHTML(){
 
 function explainHTML(q, order){
   const letters = q.ans.map(j => LET[order.indexOf(j)]).sort().join('・');
-  let o = '<div class="exp">' + walkBtn(q) + '<section class="card"><h3 style="font-size:.9rem;margin-bottom:4px" class="muted">ひとことで言うと（答え：' + letters + '）</h3><p class="one" style="margin:0">' + fmt(q.one) + '</p></section>';
+  let o = '<div class="exp">' + walkBtn(q) + '<div class="saverow">' + saveBtn('q', q.id) + '<span class="small muted">この解説をノートに保存して、あとで読み返せます</span></div>' + '<section class="card"><h3 style="font-size:.9rem;margin-bottom:4px" class="muted">ひとことで言うと（答え：' + letters + '）</h3><p class="one" style="margin:0">' + fmt(q.one) + '</p></section>';
   o += '<section class="card"><h3 style="font-size:.9rem;margin-bottom:10px" class="muted">' + esc(q.flowTitle || '動きの流れ') + '</h3><div class="flow">' + q.flow.map((f, i) => '<div><b>' + (i + 1) + '</b><span>' + fmt(f) + '</span></div>').join('') + '</div>';
   if (q.table) o += '<div class="tbl"><table><caption>' + esc(q.table.cap) + '</caption><thead><tr>' + q.table.head.map(h => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' + q.table.rows.map(r => '<tr>' + r.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
   o += '</section>';
@@ -8250,7 +8305,8 @@ function examMissHTML(){
   return '<section class="card"><h3 style="font-size:.92rem;margin-bottom:4px">本番モードで間違えた問題</h3><p class="small muted" style="margin:0 0 8px">' + ex.date.slice(5).replace('-', '/') + ' の ' + ex.total + '問（' + ex.correct + '問正解）から ' + qs.length + '問。未回答もふくみます。</p><div class="rev">' + list.map(q => noteRow(q, 'var(--cta)')).join('') + '</div>' + (open ? '' : '<button class="btn ghost wide" data-exmissall style="margin-top:8px">残り ' + (qs.length - 6) + '問も見る</button>') + '</section>';
 }
 function noteHTML(){
-  let o = '<div class="stack"><h1 style="font-size:1.35rem">発見ノート</h1><p class="muted small" style="margin:-6px 0 0">つまずいた問題は「伸びしろ」として集まります。もう一度クリアすると、ノートから卒業します。</p>' + examMissHTML();
+  if (ui.noteTab && ui.noteTab !== 'found') return noteOtherHTML();
+  let o = '<div class="stack"><h1 style="font-size:1.35rem">発見ノート</h1>' + noteTabs() + '<p class="muted small" style="margin:-6px 0 0">つまずいた問題は「伸びしろ」として集まります。もう一度クリアすると、ノートから卒業します。</p>' + examMissHTML();
   if (!P.found.length) {
     o += '<section class="card empty"><div class="ic">' + I.seed + '</div><h3>いまは空っぽです</h3><p class="muted small">問題を解いて伸びしろが見つかったら、ここに集まります。</p></section>';
   } else {
@@ -8281,7 +8337,7 @@ function statsHTML(){
     '<section class="card"><h3 style="font-size:.95rem;margin-bottom:8px">本番モードの記録</h3>' + (ex.length ? '<div class="hist">' + ex.map(h => '<div><span>' + h.date.slice(5).replace('-', '/') + '</span><span class="small muted">' + h.total + '問</span>' + (h.pct >= 65 ? '<span class="pass">合格ライン突破</span>' : '') + '<b>' + h.correct + '問 / ' + h.pct + '%</b></div>').join('') + '</div>' : '<p class="small muted" style="margin:0">まだありません。準備ができたら、ハーフ（30問）から試すのもおすすめです。</p>') + '</section>' +
     '<section class="card"><h3 style="font-size:.95rem;margin-bottom:8px">章ごとのクリア</h3><div class="stack" style="gap:8px">' + chs + '</div></section>' +
     '<section class="card"><h3 style="font-size:.95rem;margin-bottom:10px">バッジ</h3><div class="badges">' + B.map(b => '<div class="bdg' + (b[1] ? ' on' : '') + '"><span class="md">' + I.star + '</span>' + esc(b[0]) + (b[1] ? '' : '<span style="font-weight:500">これから</span>') + '</div>').join('') + '</div></section>' +
-    backupHTML() +
+    furiSettingsHTML() + backupHTML() +
     '<p class="sync" id="sync"></p></div>';
 }
 function backupHTML(){
@@ -9654,7 +9710,7 @@ function openGloss(k){
   const used = new Set([g.k]);
   const bg = document.createElement('div'); bg.className = 'sheet-bg gls'; bg.setAttribute('data-glclose', '');
   const sh = document.createElement('section'); sh.className = 'sheet gls'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-label', g.k);
-  sh.innerHTML = '<div><div class="row" style="justify-content:space-between;align-items:flex-start"><div><span class="small muted">用語とルール</span><h2 style="font-size:1.2rem">' + esc(g.k) + '</h2></div><button class="qclose" data-glclose aria-label="閉じる">' + I.x + '</button></div>' +
+  sh.innerHTML = '<div><div class="row" style="justify-content:space-between;align-items:flex-start"><div><span class="small muted">用語とルール</span><h2 style="font-size:1.2rem">' + esc(g.k) + '</h2></div><button class="qclose" data-glclose aria-label="閉じる">' + I.x + '</button></div>' + '<div class="saverow">' + saveBtn('gl', g.k) + '<span class="small muted">ノートの「保存」から読み返せます</span></div>' +
     '<p class="gld">' + glossify(fmt(g.d), used) + '</p>' +
     (g.r ? '<section class="glr"><h3>くわしいルール</h3><ul>' + g.r.map(x => '<li>' + glossify(fmt(x), used) + '</li>').join('') + '</ul></section>' : '') +
     (g.t ? '<p class="glt"><b>試験のワナ</b>' + glossify(fmt(g.t), used) + '</p>' : '') +
@@ -9831,6 +9887,443 @@ document.addEventListener('keydown', e => {
     if (b && !b.disabled) { e.preventDefault(); b.click(); }
   }
 });
+
+/* ============ フリガナ（英単語の読み方） ============ */
+/* 単語まるごとの読み（大文字・小文字を区別） */
+const YOMI_WORD = {
+  javac:'ジャバシー', println:'プリントライン', printf:'プリントエフ', instanceof:'インスタンスオブ', args:'アーグス', sqrt:'スクエアルート',
+  JVM:'ジェーブイエム', JDK:'ジェーディーケー', API:'エーピーアイ', XP:'エックスピー', OS:'オーエス', PC:'ピーシー', IO:'アイオー', SE:'エスイー',
+  GitHub:'ギットハブ', Mac:'マック', MacBook:'マックブック', Safari:'サファリ', Claude:'クロード', Oracle:'オラクル', Enter:'エンター', ok:'オーケー', OK:'オーケー'
+};
+/* 単語の部品の読み（小文字で引く）。lastIndexOf → last + index + of のように分けて読む */
+const YOMI = {
+  public:'パブリック', private:'プライベート', protected:'プロテクテッド', static:'スタティック', void:'ボイド', class:'クラス', int:'イント', integer:'インテジャー',
+  double:'ダブル', float:'フロート', long:'ロング', short:'ショート', byte:'バイト', char:'キャラ', boolean:'ブーリアン', string:'ストリング', builder:'ビルダー',
+  new:'ニュー', return:'リターン', if:'イフ', else:'エルス', for:'フォー', while:'ホワイル', do:'ドゥ', switch:'スイッチ', case:'ケース', default:'デフォルト',
+  break:'ブレーク', continue:'コンティニュー', try:'トライ', catch:'キャッチ', finally:'ファイナリー', throw:'スロー', throws:'スローズ', throwable:'スローアブル',
+  extends:'エクステンズ', implements:'インプリメンツ', interface:'インタフェース', abstract:'アブストラクト', final:'ファイナル', this:'ディス', super:'スーパー',
+  null:'ヌル', true:'トゥルー', false:'フォールス', var:'バー', record:'レコード', sealed:'シールド', permits:'パーミッツ', non:'ノン', instance:'インスタンス',
+  of:'オブ', import:'インポート', package:'パッケージ', yield:'イールド', enum:'イーナム', object:'オブジェクト', system:'システム', out:'アウト', err:'エラー',
+  print:'プリント', math:'マス', max:'マックス', min:'ミン', abs:'アブス', pow:'パウ', round:'ラウンド', random:'ランダム', ceil:'シール', floor:'フロア',
+  length:'レングス', at:'アット', sub:'サブ', substring:'サブストリング', index:'インデックス', last:'ラスト', append:'アペンド', insert:'インサート', reverse:'リバース',
+  delete:'デリート', replace:'リプレース', to:'トゥ', upper:'アッパー', lower:'ローワー', equals:'イコールズ', equal:'イコール', ignore:'イグノア', trim:'トリム', strip:'ストリップ',
+  concat:'コンキャット', contains:'コンテインズ', is:'イズ', empty:'エンプティ', blank:'ブランク', split:'スプリット', repeat:'リピート', parse:'パース', value:'バリュー',
+  add:'アド', remove:'リムーブ', get:'ゲット', set:'セット', size:'サイズ', list:'リスト', array:'アレイ', arrays:'アレイズ', as:'アズ', sort:'ソート', clone:'クローン',
+  apply:'アプライ', test:'テスト', accept:'アクセプト', function:'ファンクション', functional:'ファンクショナル', predicate:'プレディケート', supplier:'サプライヤー', consumer:'コンシューマー',
+  binary:'バイナリー', operator:'オペレーター', message:'メッセージ', cause:'コーズ', stack:'スタック', trace:'トレース', close:'クローズ', closeable:'クローザブル', auto:'オート',
+  main:'メイン', exception:'エクセプション', error:'エラー', runtime:'ランタイム', arithmetic:'アリスメティック', pointer:'ポインター', bounds:'バウンズ', cast:'キャスト',
+  illegal:'イリーガル', argument:'アーギュメント', state:'ステート', number:'ナンバー', format:'フォーマット', file:'ファイル', not:'ノット', found:'ファウンド',
+  overflow:'オーバーフロー', memory:'メモリー', unsupported:'アンサポーテッド', operation:'オペレーション', override:'オーバーライド', overload:'オーバーロード',
+  java:'ジャバ', silver:'シルバー', hash:'ハッシュ', map:'マップ', code:'コード', simple:'シンプル', name:'ネーム', text:'テキスト', block:'ブロック', local:'ローカル',
+  variable:'バリアブル', type:'タイプ', method:'メソッド', field:'フィールド', lambda:'ラムダ', stream:'ストリーム', and:'アンド', or:'オア', compare:'コンペア',
+  intern:'インターン', sequence:'シーケンス', iterator:'イテレーター', collection:'コレクション', each:'イーチ', suppressed:'サプレスト', element:'エレメント',
+  hello:'ハロー', world:'ワールド', dog:'ドッグ', cat:'キャット', cats:'キャッツ', animal:'アニマル', bird:'バード', puppy:'パピー', shop:'ショップ', box:'ボックス', cup:'カップ',
+  item:'アイテム', card:'カード', parent:'ペアレント', child:'チャイルド', base:'ベース', sample:'サンプル', counter:'カウンター', account:'アカウント', ticket:'チケット',
+  point:'ポイント', shape:'シェイプ', circle:'サークル', rect:'レクト', square:'スクエア', game:'ゲーム', quiz:'クイズ', tool:'ツール', note:'ノート', movie:'ムービー',
+  city:'シティ', country:'カントリー', member:'メンバー', wallet:'ワレット', engine:'エンジン', car:'カー', drink:'ドリンク', score:'スコア', res:'レス', song:'ソング',
+  singer:'シンガー', mood:'ムード', title:'タイトル', kind:'カインド', pet:'ペット', tag:'タグ', label:'ラベル', greeter:'グリーター', greet:'グリート', impl:'インプル',
+  named:'ネームド', part:'パート', bolt:'ボルト', nut:'ナット', fit:'フィット', use:'ユーズ', hammer:'ハンマー', clean:'クリーン', check:'チェック', show:'ショー', say:'セイ',
+  who:'フー', speak:'スピーク', sound:'サウンド', legs:'レッグズ', cry:'クライ', hi:'ハイ', info:'インフォ', start:'スタート', run:'ラン', load:'ロード', read:'リード',
+  write:'ライト', app:'アップ', util:'ユーティル', helper:'ヘルパー', msg:'メッセージ', calc:'カルク', rate:'レート', tax:'タックス', branch:'ブランチ', deposit:'デポジット',
+  balance:'バランス', total:'トータル', sum:'サム', count:'カウント', depth:'デプス', change:'チェンジ', pour:'ポア', twice:'トワイス', plus:'プラス', big:'ビッグ',
+  data:'データ', grid:'グリッド', row:'ロウ', day:'デイ', days:'デイズ', words:'ワーズ', word:'ワード', result:'リザルト', grade:'グレード', good:'グッド', morning:'モーニング',
+  money:'マネー', level:'レベル', stock:'ストック', many:'メニー', few:'フュー', ready:'レディ', limit:'リミット', other:'アザー', alpha:'アルファ', beta:'ベータ', gamma:'ガンマ',
+  work:'ワーク', end:'エンド', body:'ボディ', open:'オープン', in:'イン', cost:'コスト', team:'チーム', blue:'ブルー', red:'レッド', green:'グリーン', star:'スター', trip:'トリップ',
+  sea:'シー', sky:'スカイ', bakery:'ベーカリー', family:'ファミリー', drama:'ドラマ', space:'スペース', genre:'ジャンル', tea:'ティー', milk:'ミルク', water:'ウォーター',
+  pen:'ペン', owl:'アウル', programming:'プログラミング', programmer:'プログラマー', duke:'デューク', wan:'ワン', pi:'ピー', kyan:'キャン', step:'ステップ', steps:'ステップス',
+  conn:'コネクション', tool:'ツール', join:'ジョイン', id:'アイディー', ids:'アイディーズ', key:'キー', keys:'キーズ', next:'ネクスト', skip:'スキップ', each:'イーチ',
+  if:'イフ', other:'アザー', grow:'グロウ', speed:'スピード', time:'タイム', yes:'イエス', no:'ノー', on:'オン', off:'オフ', fizz:'フィズ', buzz:'バズ', sat:'サタデー',
+  sun:'サンデー', mon:'マンデー', tue:'チューズデー', wed:'ウェンズデー', thu:'サーズデー', fri:'フライデー', check:'チェック', resource:'リソース', resources:'リソーシズ',
+  with:'ウィズ', multi:'マルチ', pattern:'パターン', matching:'マッチング', compact:'コンパクト', constructor:'コンストラクタ', initializer:'イニシャライザー',
+  joker:'ジョーカー', go:'ゴー', pochi:'ポチ', lang:'ラング', com:'コム', book:'ブック', it:'イット', price:'プライス', num:'ナム', nums:'ナムズ', none:'ナン', date:'デート', from:'フロム', area:'エリア', bin:'ビン', jazz:'ジャズ', amount:'アマウント', age:'エイジ', todo:'トゥードゥー', adult:'アダルト', items:'アイテムズ', suit:'スーツ', rank:'ランク', toy:'トイ', qty:'クオンティティ', play:'プレイ', small:'スモール', reflect:'リフレクト', infinity:'インフィニティ', student:'スチューデント', squares:'スクエアズ', names:'ネームズ', shapes:'シェイプス', zoo:'ズー', varargs:'バーアーグス', handle:'ハンドル', both:'ボース', raw:'ロー', src:'ソース', python:'パイソン', javadoc:'ジャバドック', scanner:'スキャナー', windows:'ウィンドウズ', linux:'リナックス', obj:'オブジェクト', side:'サイド', cards:'カーズ', heart:'ハート', ace:'エース', triangle:'トライアングル', memo:'メモ', ball:'ボール', io:'アイオー', sql:'エスキューエル', classpath:'クラスパス', reader:'リーダー', txt:'テキスト', cp:'シーピー', path:'パス', small:'スモール', the:'ザ', can:'キャン', not:'ノット', be:'ビー', 
+  annotation:'アノテーション', label:'ラベル', outer:'アウター', inner:'インナー', loop:'ループ', run:'ラン', debug:'デバッグ', source:'ソース', mode:'モード', module:'モジュール'
+};
+const YOMI_ACR = {IO:'アイオー', JVM:'ジェーブイエム', JDK:'ジェーディーケー', API:'エーピーアイ', XP:'エックスピー', OS:'オーエス', SE:'エスイー', PC:'ピーシー'};
+const yomiCache = new Map();
+/* 単語の読みを返す。読めない部品が1つでもあれば読みは付けない（間違った読みを出さないため） */
+function yomi(w){
+  if (yomiCache.has(w)) return yomiCache.get(w);
+  let r = YOMI_WORD[w] || null;
+  if (!r) {
+    const parts = w.match(/[A-Z]?[a-z]+|[A-Z]+(?![a-z])|\d+/g) || [];
+    if (parts.length && parts.join('') === w) {
+      const out = [];
+      for (const p of parts) {
+        if (/^\d+$/.test(p)) continue;
+        const y = /^[A-Z]{2,}$/.test(p) ? (YOMI_ACR[p] || (p.length >= 3 ? YOMI[p.toLowerCase()] : null)) : YOMI[p.toLowerCase()];
+        if (!y) { out.length = 0; break; }
+        out.push(y);
+      }
+      r = out.length ? out.join('') : null;
+    }
+  }
+  yomiCache.set(w, r); return r;
+}
+const furiOn = () => pref('furi', true), furiCode = () => pref('furiCode', true);
+const FURI_SKIP = 'rt, rp, ruby, script, style, textarea, input, svg, .console, .nofuri, kbd';
+/* ある範囲の中の英単語に、ruby（フリガナ）を付ける */
+function furi(root){
+  if (!root || !furiOn()) return;
+  const code = furiCode();
+  const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: n => {
+    if (!/[A-Za-z]{2}/.test(n.nodeValue)) return NodeFilter.FILTER_REJECT;
+    const p = n.parentElement; if (!p || p.closest(FURI_SKIP)) return NodeFilter.FILTER_REJECT;
+    if (!code && p.closest('pre')) return NodeFilter.FILTER_REJECT;
+    return NodeFilter.FILTER_ACCEPT; }});
+  const nodes = []; while (tw.nextNode()) nodes.push(tw.currentNode);
+  nodes.forEach(n => {
+    const s = n.nodeValue, re = /[A-Za-z][A-Za-z0-9]*/g; let m, last = 0, hit = false; const frag = document.createDocumentFragment();
+    while ((m = re.exec(s))) {
+      const w = m[0], y = w.length >= 2 ? yomi(w) : null; if (!y) continue;
+      hit = true;
+      if (m.index > last) frag.appendChild(document.createTextNode(s.slice(last, m.index)));
+      const rb = document.createElement('ruby'); rb.appendChild(document.createTextNode(w));
+      const rt = document.createElement('rt'); rt.textContent = y; rb.appendChild(rt); frag.appendChild(rb);
+      last = m.index + w.length;
+    }
+    if (!hit) return;
+    if (last < s.length) frag.appendChild(document.createTextNode(s.slice(last)));
+    n.parentNode.replaceChild(frag, n);
+  });
+}
+/* 画面が書き換わるたびに、増えたところへフリガナを付ける */
+let furiPending = new Set(), furiTimer = 0;
+const furiObs = new MutationObserver(list => {
+  if (!furiOn()) return;
+  list.forEach(r => r.addedNodes.forEach(n => { if (n.nodeType === 1) furiPending.add(n); else if (n.nodeType === 3 && n.parentElement) furiPending.add(n.parentElement); }));
+  if (!furiTimer) furiTimer = requestAnimationFrame(() => { furiTimer = 0; const s = [...furiPending]; furiPending = new Set(); s.forEach(n => { if (n.isConnected) furi(n); }); });
+});
+function applyFuriClass(){ document.body.classList.toggle('furi-on', furiOn()); document.body.classList.toggle('furi-code', furiOn() && furiCode()); }
+
+/* ============ 保存（あとで読み返す） ============ */
+const isSaved = (t, k) => (P.saved || []).some(x => x.t === t && x.k === k);
+function toggleSave(t, k){
+  P.saved = P.saved || [];
+  const i = P.saved.findIndex(x => x.t === t && x.k === k);
+  if (i >= 0) { P.saved.splice(i, 1); toast('保存から外しました'); }
+  else { P.saved.push({t, k, at:Date.now()}); toast('保存しました。ノートの「保存」から見返せます'); }
+  save();
+  return i < 0;
+}
+const saveBtn = (t, k, small) => '<button class="savebtn' + (small ? ' sm' : '') + '" data-save="' + t + '|' + esc(k) + '" aria-pressed="' + isSaved(t, k) + '">' + I.star + '<span>' + (isSaved(t, k) ? '保存済み' : '保存') + '</span></button>';
+function paintSaveBtns(t, k){
+  document.querySelectorAll('[data-save]').forEach(b => { const [bt, ...rest] = b.dataset.save.split('|'); if (bt === t && rest.join('|') === k) { const on = isSaved(t, k); b.setAttribute('aria-pressed', on); b.querySelector('span').textContent = on ? '保存済み' : '保存'; } });
+}
+
+/* ============ 読みもの（会話で説明した内容のまとめ） ============ */
+/* かんたんなマークダウン：## 見出し、- 箇条書き、1. 番号、```コード```、| 表 |、> ポイント */
+function mdHTML(md){
+  const L = md.replace(/^\n+|\n+$/g, '').split('\n'); let o = '', i = 0;
+  const para = [];
+  const flush = () => { if (para.length) { o += '<p>' + fmt(para.join('')) + '</p>'; para.length = 0; } };
+  while (i < L.length) {
+    const l = L[i];
+    if (/^```/.test(l)) { flush(); const c = []; i++; while (i < L.length && !/^```/.test(L[i])) c.push(L[i++]); i++; o += codeBlock(c.join('\n')); continue; }
+    if (/^## /.test(l)) { flush(); o += '<h3 class="arth">' + fmt(l.slice(3)) + '</h3>'; i++; continue; }
+    if (/^### /.test(l)) { flush(); o += '<h4 class="arth4">' + fmt(l.slice(4)) + '</h4>'; i++; continue; }
+    if (/^> /.test(l)) { flush(); const q = []; while (i < L.length && /^> /.test(L[i])) q.push(fmt(L[i++].slice(2))); o += '<div class="artpt">' + q.join('<br>') + '</div>'; continue; }
+    if (/^- /.test(l)) { flush(); const it = []; while (i < L.length && /^- /.test(L[i])) it.push('<li>' + fmt(L[i++].slice(2)) + '</li>'); o += '<ul>' + it.join('') + '</ul>'; continue; }
+    if (/^\d+\. /.test(l)) { flush(); const it = []; while (i < L.length && /^\d+\. /.test(L[i])) it.push('<li>' + fmt(L[i++].replace(/^\d+\. /, '')) + '</li>'); o += '<ol>' + it.join('') + '</ol>'; continue; }
+    if (/^\|/.test(l)) { flush(); const rows = []; while (i < L.length && /^\|/.test(L[i])) rows.push(L[i++]); const cells = r => r.replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+      const head = cells(rows[0]), body = rows.slice(2).map(cells);
+      o += '<div class="tbl"><table><tr>' + head.map(h => '<th>' + fmt(h) + '</th>').join('') + '</tr>' + body.map(r => '<tr>' + r.map(c => '<td>' + fmt(c) + '</td>').join('') + '</tr>').join('') + '</table></div>'; continue; }
+    if (!l.trim()) { flush(); i++; continue; }
+    para.push(l); i++;
+  }
+  flush(); return o;
+}
+const ARTICLES = [
+{id:'exc-words', ch:7, title:'例外の文の読み方', sub:'throw・try・catch・finally・throws', md:`
+例外の文は、出てくる形が **4種類だけ** です。
+
+## ① throw new 〇〇Exception("メモ"); ＝ トラブルを起こす
+- \`throw\`：投げる。「トラブル発生！」と知らせる
+- \`new\`：新しく作る
+- \`RuntimeException\` など：トラブルの **種類の名前**（クラス名）
+- \`("メモ")\`：トラブルに付けるメモ。あとで \`getMessage()\` で読める
+
+投げた瞬間、その下の行は実行されません。\`10 / 0\` や null のメソッド呼び出しのように、Java が自分で投げてくることもあります。
+
+## ② try { } catch (〇〇Exception e) { } ＝ 受け止める
+- \`try { }\`：トラブルが起きるかもしれない範囲
+- \`catch (RuntimeException e)\`：「RuntimeException の仲間なら受け止めます」という看板。e は受け止めたトラブルを入れる変数
+- catch は **上から順に** 調べて、合った **最初の1つだけ** に入る
+
+## ③ finally { } ＝ 必ずやる戸締まり
+トラブルがあってもなくても、**必ず最後に実行** されます。return で抜けるときも、その前に動きます。
+
+## ④ throws 〇〇Exception ＝「投げるかもしれません」という宣言
+メソッドの名前の横に書く注意書きです。
+
+> throw（s なし）＝ 投げる、throws（s あり）＝ 宣言する
+
+## 流れの例
+\`\`\`java
+try {
+    System.out.print("A");
+    int x = 10 / 0;
+    System.out.print("B");
+} catch (ArithmeticException e) {
+    System.out.print("C");
+} catch (RuntimeException e) {
+    System.out.print("D");
+} finally {
+    System.out.print("E");
+}
+System.out.print("F");
+\`\`\`
+1. A を表示
+2. 10 / 0 で ArithmeticException
+3. B は飛ばす
+4. 最初に合う catch に入って C（D の catch には入らない）
+5. finally で E
+6. 受け止めたので、そのあとも普通に続いて F
+
+答えは **ACEF** です。
+`},
+{id:'exc-family', ch:7, title:'例外の種類と親子関係', sub:'「〇〇は△△の一種？」で考える', md:`
+## 親子関係 ＝「子は親の一種」
+柴犬は犬の一種、犬は動物の一種、だから柴犬は動物の一種。例外も同じです。
+
+\`\`\`
+Throwable
+ ├─ Error …………… 手に負えない（ふつう catch しない）
+ └─ Exception
+     ├─ IOException など …… チェック例外
+     └─ RuntimeException …… 非チェック例外
+         ├─ ArithmeticException
+         ├─ NullPointerException
+         ├─ ArrayIndexOutOfBoundsException
+         ├─ StringIndexOutOfBoundsException
+         ├─ ClassCastException
+         └─ IllegalArgumentException
+             └─ NumberFormatException
+\`\`\`
+
+> catch の看板は「その種類と、その子孫」を受け止める。親を子より先に書くとコンパイルエラー。
+
+## 種類の見分け方
+| こんなコード | 起きる例外 |
+|---|---|
+| int を 0 で割る | ArithmeticException |
+| null の変数に . でメソッド | NullPointerException |
+| 配列の範囲外の番号 | ArrayIndexOutOfBoundsException |
+| 文字列の charAt・substring が範囲外 | StringIndexOutOfBoundsException |
+| 中身と違う型にキャスト | ClassCastException |
+| Integer.parseInt("数字じゃない") | NumberFormatException |
+| 自分を無限に呼ぶメソッド | StackOverflowError |
+
+## よく出るワナ
+- \`System.out.println(null の変数)\` は例外にならず null と表示
+- double の \`10.0 / 0\` は例外にならず Infinity
+- NumberFormatException は IllegalArgumentException の子
+- チェック例外（IOException など）は catch か throws がないとコンパイルエラー
+- Error は Exception の仲間ではないので、catch (Exception e) では受け止められない
+
+## Integer.parseInt(文字列)
+文字列を読み取って int にするメソッド。"123" → 123、"-5" → -5。"abc"・"12a"・"3.5"・" 12"（空白入り）・""（空）は NumberFormatException。
+`},
+{id:'static', ch:5, title:'static のルール', sub:'黒板（みんなで1つ）とノート（1人1冊）', md:`
+## static ＝ クラスに1つだけ、みんなで共有
+- static あり ＝ 教室の **黒板**（1枚だけ。全員が同じものを見る）
+- static なし ＝ 生徒それぞれの **ノート**（1人1冊）
+
+\`\`\`java
+class Student {
+    static int total = 0;   // 黒板
+    String name;            // ノート
+    Student(String name) { this.name = name; total++; }
+}
+\`\`\`
+new Student を2回すると、name は2人で別々、total は1つだけで 2 になります。
+
+## ルール
+1. static フィールドはみんなで1つ。どのインスタンスから変えても同じものが変わる
+2. 呼び方は \`クラス名.名前\`。new しなくても使える（Math.max など）
+3. **static の中から、static でないもの・this・super は直接使えない**（誰のノートかわからないから）
+4. main も static。main から static でないものを使うときは、new してから
+5. static ブロックはクラスが読み込まれたとき、main より先に1回だけ動く
+6. static メソッドはオーバーライドされない（隠蔽）。変数の型で決まる
+7. ローカル変数とコンストラクタには static を付けられない
+
+| | static あり | static なし |
+|---|---|---|
+| いくつある？ | クラスに1つ | new した数だけ |
+| 使い方 | クラス名.名前 | 変数.名前 |
+| 中から this | × | ○ |
+| オーバーライド | されない | される |
+
+> 迷ったら「これは黒板？ノート？」「今いる場所にノートはある？」
+`},
+{id:'label', ch:6, title:'ラベル（型）と中身', sub:'メソッドは中身、それ以外は見た目', md:`
+## どこで見分ける？
+\`\`\`java
+Parent p = new Child();
+\`\`\`
+- **ラベル（型）**：変数名のすぐ左の型 → Parent
+- **中身**：new のうしろのクラス → Child
+
+宣言と new が離れているときは、ラベルは **宣言した所**（引数の型、for の型も同じ）、中身は **最後に入れた new** をさかのぼって探します。ラベルはずっと変わらず、中身は代入のたびに入れかわります。
+
+## どちらで決まる？
+| p.〇〇 の種類 | 決まるのは | 例 |
+|---|---|---|
+| 普通のメソッド（static なし） | **中身** | p.say() → Child の say |
+| static メソッド | ラベル | p.who() → Parent の who |
+| フィールド | ラベル | p.num → Parent の num |
+
+> 普通のメソッドだけは中身、それ以外は見た目（型）
+
+普通のメソッドは、実行するときに「中身は本当は誰？」を確かめて、中身のクラスの版を使います。親のメソッドの中から呼んだメソッドも、中身のオーバーライドが動きます。
+`},
+{id:'extends', ch:6, title:'extends（継承）', sub:'親クラスを受け継いで子クラスを作る', md:`
+## extends ＝ 受け継ぐ
+\`\`\`java
+class Parent { … }                // ゼロから作るクラス
+class Child extends Parent { … }  // Parent を受け継いで作るクラス
+\`\`\`
+親のフィールドやメソッドは、子に書かなくても自動で入ります。同じ名前のメソッドを子に書くと **オーバーライド**（上書き）になります。
+
+## セットで覚えること
+1. **子は親の一種**：\`Parent p = new Child();\` は OK、\`Child c = new Parent();\` はコンパイルエラー
+2. **extends できるのは1つだけ**（インタフェースの implements は複数 OK）
+3. extends を書かないクラスの親は **Object**
+4. 子を new すると、まず親のコンストラクタ（super()）が動いて、親の部分 → 子の部分の順に作られる
+5. final クラスは継承できない。private メンバーは子から直接は見えない
+`},
+{id:'shortcut', ch:3, title:'|| と && の短絡評価', sub:'左だけで答えが決まったら右を飛ばす', md:`
+左は必ず計算します。**左の結果だけで答えが決まったときだけ**、右を飛ばします。
+
+| | 左が true | 左が false |
+|---|---|---|
+| \`||\`（または） | 右を飛ばす（答えは true） | 右も計算する |
+| \`&&\`（かつ） | 右も計算する | 右を飛ばす（答えは false） |
+
+\`&\` と \`|\`（1本）は、必ず両方を計算します。
+
+## 例
+\`\`\`java
+int x = 0;
+if (x != 0 && 10 / x > 1) { }   // 左が false → 右の 10 / x は実行されない
+\`\`\`
+右に \`++x\` や \`10 / x\` があるときは、それが実行されるかどうかで答えが変わります。
+
+> 画面のフォントによっては == が長い1本の線に見えることがあります。比較の == です。
+`},
+{id:'overload', ch:5, title:'オーバーロードの3段階', sub:'ぴったり・広げる → 包む → 可変長', md:`
+同じ名前のメソッドが複数あるとき、コンパイラは候補を **全部並べて見比べ**、次の順で探します。見つかった段階で決定です。
+
+| 段階 | 使ってよい変換 | 例 |
+|---|---|---|
+| 第1段階 | そのまま・型を広げる | int → long、int → double |
+| 第2段階 | 包む（ボクシング）も OK | int → Integer |
+| 第3段階 | 可変長引数も OK | double... |
+
+\`\`\`
+byte → short → int → long → float → double
+             char ↗
+\`\`\`
+左から右（広げる）は自動で OK、右から左（狭める）は自動ではダメ。
+
+## 例：show(2.0, 3)
+渡しているのは (double, int)。
+- A show(double, double)：2.0 はぴったり、3 は double に広げられる → 第1段階で合う
+- D show(long, long)：double → long は狭めるのでダメ
+- B（Double, Integer）は包むので第2段階、C（double...）は第3段階 → 調べられない
+
+答えは **A**。実行されるのは選ばれた A だけです。
+`},
+{id:'sb', ch:2, title:'StringBuilder と toString', sub:'自分が変わる文字列と、変わらない文字列', md:`
+- **String**：一度作ると変わらない（不変）。toUpperCase なども新しい文字列を返すだけ
+- **StringBuilder**：append・insert・delete・reverse などで **自分自身が変わる**
+
+## toString()
+\`\`\`java
+StringBuilder sb1 = new StringBuilder("good");
+String good = sb1.toString();   // 中身から新しい String "good" を作る
+\`\`\`
+sb1 は StringBuilder のまま。good は別に作られた String です。
+
+## equals のワナ
+- String の equals：中身（文字の並び）を比べる
+- StringBuilder の equals：「同じ物か」を比べる（== と同じ）
+- \`sb1.equals(good)\`：StringBuilder と String は別の物 → **false**
+
+## lastIndexOf
+「最後に」出てくる番号。"morning?" の n は 3 と 5 にあるので、lastIndexOf("n") は 5。
+`}
+];
+const AMAP = Object.fromEntries(ARTICLES.map(a => [a.id, a]));
+
+/* ============ ノートのタブ：発見・保存・用語集・読みもの ============ */
+function noteTabs(){
+  const t = ui.noteTab || 'found', n = (P.saved || []).length;
+  const b = (k, l) => '<button data-notetab="' + k + '" aria-pressed="' + (t === k) + '">' + l + '</button>';
+  return '<div class="seg seg4" role="group" aria-label="ノートの切りかえ">' + b('found', '発見') + b('saved', '保存' + (n ? ' ' + n : '')) + b('gloss', '用語集') + b('read', '読みもの') + '</div>';
+}
+function glCard(g, open){
+  const used = new Set([g.k]);
+  return '<section class="card glcard"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px"><h3>' + esc(g.k) + '</h3>' + saveBtn('gl', g.k, true) + '</div>' +
+    '<p class="gld">' + glossify(fmt(g.d), used) + '</p>' +
+    (g.r ? '<ul class="glr2">' + g.r.map(x => '<li>' + glossify(fmt(x), used) + '</li>').join('') + '</ul>' : '') +
+    (g.t ? '<p class="glt"><b>試験のワナ</b>' + glossify(fmt(g.t), used) + '</p>' : '') +
+    (g.ex ? codeBlock(g.ex) : '') + '</section>';
+}
+function savedHTML(){
+  const S = (P.saved || []).slice().sort((a, b) => b.at - a.at);
+  if (!S.length) return '<section class="card empty"><div class="ic">' + I.star + '</div><h3>まだ保存したものはありません</h3><p class="muted small">用語の説明や問題の解説、読みものにある「' + I.star.replace('width="24" height="24"', 'width="14" height="14" style="vertical-align:-2px"') + ' 保存」を押すと、ここに集まります。</p></section>';
+  const gl = S.filter(x => x.t === 'gl' && GMAP[x.k]), qs = S.filter(x => x.t === 'q' && QMAP[x.k]), ar = S.filter(x => x.t === 'art' && AMAP[x.k]);
+  let o = '';
+  if (ar.length) o += '<h3 class="savh">読みもの　' + ar.length + '</h3><div class="stack" style="gap:8px">' + ar.map(x => artRow(AMAP[x.k])).join('') + '</div>';
+  if (gl.length) o += '<h3 class="savh">用語　' + gl.length + '</h3>' + gl.map(x => glCard(GMAP[x.k])).join('');
+  if (qs.length) o += '<h3 class="savh">問題の解説　' + qs.length + '</h3>' + qs.map(x => { const q = QMAP[x.k], r = ruleList(q);
+    return '<section class="card glcard"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px"><div><span class="trch">第' + q.ch + '章 ' + esc(CH[q.ch]) + '</span><h3 style="margin-top:4px">' + esc(q.tag) + '</h3></div>' + saveBtn('q', q.id, true) + '</div>' +
+      '<p class="gld">' + glossify(fmt(q.one)) + '</p>' + (q.tip ? '<div class="tipline">' + I.star + '<span>' + fmt(q.tip) + '</span></div>' : '') +
+      (r ? '<ul class="glr2">' + r.map(x => '<li>' + glossify(fmt(x)) + '</li>').join('') + '</ul>' : '') +
+      '<div class="savq"><button class="btn ghost" data-walk="' + q.id + '">ステップで確認</button><button class="btn ghost" data-reviewone="' + q.id + '">解き直す</button></div></section>'; }).join('');
+  return o;
+}
+const artRow = a => '<button class="artrow" data-art="' + a.id + '"><span class="trch">第' + a.ch + '章</span><b>' + esc(a.title) + '</b><small>' + esc(a.sub) + '</small>' + (isSaved('art', a.id) ? '<span class="savedmark">' + I.star + '</span>' : '') + '</button>';
+function glossListHTML(){
+  return '<input type="search" class="glsearch" id="glsearch" placeholder="用語をさがす（例：static、例外）" autocomplete="off" aria-label="用語をさがす">' +
+    '<div class="gllist">' + GLOSS.map(g => '<button class="glrow" data-gl="' + esc(g.k) + '" data-q="' + esc((g.k + ' ' + (g.m || []).join(' ') + ' ' + g.d).toLowerCase()) + '"><b>' + esc(g.k) + '</b><span>' + esc(g.d) + '</span>' + (isSaved('gl', g.k) ? '<span class="savedmark">' + I.star + '</span>' : '') + '</button>').join('') + '</div>' +
+    '<p class="small muted" id="glnone" hidden>見つかりませんでした。</p>';
+}
+function noteOtherHTML(){
+  const t = ui.noteTab;
+  const head = t === 'saved' ? ['保存したもの', 'あとで読み返したい用語や解説。新しく保存したものが上にきます。'] : t === 'gloss' ? ['用語集', '全 ' + GLOSS.length + ' 語。タップすると、意味・くわしいルール・試験のワナが出ます。'] : ['読みもの', 'つまずきやすいところを、図や表でまとめた解説です。'];
+  const body = t === 'saved' ? savedHTML() : t === 'gloss' ? glossListHTML() : '<div class="stack" style="gap:8px">' + ARTICLES.slice().sort((a, b) => a.ch - b.ch).map(artRow).join('') + '</div>';
+  return '<div class="stack"><h1 style="font-size:1.35rem">' + head[0] + '</h1>' + noteTabs() + '<p class="muted small" style="margin:0">' + head[1] + '</p>' + body + '</div>';
+}
+function articleHTML(){
+  const a = AMAP[ui.art] || ARTICLES[0];
+  return '<div class="stack"><div class="row" style="gap:10px;align-items:flex-start"><button class="qclose" data-notetab="read" aria-label="読みもの一覧へ">' + I.x + '</button><div style="flex:1;min-width:0"><span class="trch">第' + a.ch + '章 ' + esc(CH[a.ch]) + '</span><h1 style="font-size:1.3rem;margin-top:4px">' + esc(a.title) + '</h1><p class="muted small" style="margin:0">' + esc(a.sub) + '</p></div>' + saveBtn('art', a.id) + '</div>' +
+    '<article class="card art">' + glossify(mdHTML(a.md)) + '</article>' +
+    '<button class="btn ghost wide" data-notetab="read">読みもの一覧へ</button></div>';
+}
+/* 設定：フリガナ */
+function furiSettingsHTML(){
+  const t = (k, on, l, s) => '<div class="setrow"><div><b>' + l + '</b><small>' + s + '</small></div><button class="toggle" data-pref="' + k + '" aria-pressed="' + on + '"><span>' + (on ? 'オン' : 'オフ') + '</span></button></div>';
+  return '<section class="card"><h3 style="font-size:.95rem;margin-bottom:6px">表示の設定</h3>' +
+    t('furi', furiOn(), '英単語のフリガナ', '例：<ruby class="nofuri">static<rt>スタティック</rt></ruby>。問題文・解説・用語に付きます') +
+    (furiOn() ? t('furiCode', furiCode(), 'コードにもフリガナ', 'プログラムの中の英単語にも付けます') : '') + '</section>';
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.save) { const [t, ...r] = b.dataset.save.split('|'); toggleSave(t, r.join('|')); paintSaveBtns(t, r.join('|')); if (view === 'note' && ui.noteTab === 'saved') render(); return; }
+  if (b.dataset.notetab) { ui.noteTab = b.dataset.notetab; view = 'note'; render(); window.scrollTo({top:0}); return; }
+  if (b.dataset.art) { ui.art = b.dataset.art; view = 'article'; render(); window.scrollTo({top:0}); return; }
+  if (b.dataset.pref) { const k = b.dataset.pref, v = !(k === 'furi' ? furiOn() : furiCode()); setPref(k, v); applyFuriClass(); render(); toast(v ? 'フリガナをオンにしました' : 'フリガナをオフにしました'); return; }
+});
+document.addEventListener('input', e => {
+  if (e.target.id !== 'glsearch') return;
+  const q = e.target.value.trim().toLowerCase(); let n = 0;
+  document.querySelectorAll('.glrow').forEach(r => { const hit = !q || r.dataset.q.includes(q); r.hidden = !hit; if (hit) n++; });
+  const none = document.getElementById('glnone'); if (none) none.hidden = n > 0;
+});
+furiObs.observe(document.body, {childList:true, subtree:true});
+applyFuriClass(); furi(document.body);
 </script>
 </body>
 </html>
