@@ -10355,6 +10355,44 @@ function selPlace(r){
   selBox.style.top = top + 'px'; selBox.style.left = left + 'px';
 }
 function selHide(){ selBox.hidden = true; selWords = []; selGl = null; }
+const METH = {
+  isEmpty:'空っぽか？（長さ・個数が 0 なら true）。空白だけの " " は空ではないので false',
+  isBlank:'空白だけか？（"" や " " なら true）',
+  length:'文字列の長さ（文字数）。配列では () なしの length',
+  charAt:'○番目の 1 文字を取り出す（0 から数える）',
+  substring:'文字列の一部を切り出す。(開始, 終わり) の終わりの位置は含まない',
+  indexOf:'その文字が最初に出てくる位置。見つからなければ -1',
+  lastIndexOf:'その文字が最後に出てくる位置。見つからなければ -1',
+  equals:'中身が同じか？（== は同じオブジェクトか）',
+  equalsIgnoreCase:'大文字・小文字を区別せずに中身をくらべる',
+  compareTo:'辞書の順にくらべる。同じなら 0、前なら負、後ろなら正',
+  toUpperCase:'大文字にした新しい文字列を返す（元はそのまま）',
+  toLowerCase:'小文字にした新しい文字列を返す（元はそのまま）',
+  trim:'前後の空白を取りのぞいた新しい文字列を返す',
+  strip:'前後の空白を取りのぞく（全角スペースなどにも対応）',
+  replace:'文字を置きかえた新しい文字列を返す（元はそのまま）',
+  contains:'その文字（要素）がふくまれているか？',
+  startsWith:'その文字で始まるか？', endsWith:'その文字で終わるか？',
+  concat:'うしろにつなげた新しい文字列を返す（元はそのまま）',
+  repeat:'くり返した新しい文字列を返す',
+  split:'区切り文字で分けて、配列にする',
+  intern:'文字列プールの同じ中身のオブジェクトを返す',
+  toString:'文字列にして返す。println はこれを自動で呼ぶ',
+  valueOf:'値を文字列（またはラッパー型）に変える',
+  parseInt:'文字列を int に変える。数字でなければ NumberFormatException',
+  append:'うしろに追加する（StringBuilder 自身が変わる）',
+  insert:'指定の位置に差しこむ（StringBuilder 自身が変わる）',
+  reverse:'順番を逆にする（StringBuilder 自身が変わる）',
+  delete:'(開始, 終わり) の範囲を消す。終わりの位置は含まない',
+  deleteCharAt:'○番目の 1 文字を消す',
+  setLength:'長さを変える。短くすると後ろが切れる',
+  add:'要素を追加する', get:'○番目の要素を取り出す', set:'○番目の要素を置きかえる',
+  remove:'要素を取りのぞく。List では int なら位置、オブジェクトなら中身で消す',
+  size:'要素の個数（List などのコレクション）', clear:'要素を全部消す',
+  println:'表示して改行する', print:'表示する（改行しない）', printf:'書式を指定して表示する',
+  hashCode:'オブジェクトの番号のような整数を返す', getMessage:'例外のメッセージを取り出す',
+  getClass:'そのオブジェクトの本当のクラスを返す', main:'プログラムの入口のメソッド'
+};
 const SYM = {
   '!=':['ノットイコール','等しくない（ちがえば true）'], '==':['イコールイコール','等しい（同じなら true）。参照型では「同じオブジェクト（実体）を指しているか」をくらべる。中身が同じかは equals'],
   '=':['イコール','代入（右の値を左の変数に入れる）'], '!':['ノット','true と false を反対にする'],
@@ -10384,7 +10422,7 @@ function selUpdate(){
   selBox.innerHTML = selWords.map(w => {
     if (SYM[w]) return '<div class="sy-row"><span class="sy-w">' + esc(w) + '</span><span class="sy-y">' + esc(SYM[w][0]) + '</span></div><div class="sy-m">' + esc(SYM[w][1]) + '</div>';
     const y = yomi(w);
-    return '<div class="sy-row"><span class="sy-w">' + esc(w) + '</span>' + (y ? '<span class="sy-y">' + esc(y) + '</span>' : '<span class="sy-n">読みの登録がありません</span>') + '</div>'; }).join('') +
+    return '<div class="sy-row"><span class="sy-w">' + esc(w) + '</span>' + (y ? '<span class="sy-y">' + esc(y) + '</span>' : '<span class="sy-n">読みの登録がありません</span>') + '</div>' + (Object.hasOwn(METH, w) ? '<div class="sy-m">' + esc(METH[w]) + '</div>' : ''); }).join('') +
     (((canSpeak && words.length) || selGl) ? '<div class="sy-act">' + (canSpeak && words.length ? '<button type="button" data-sysay>発音を聞く</button>' : '') + (selGl ? '<button type="button" data-sygl>用語の説明</button>' : '') + '</div>' : '');
   selBox.hidden = false; selPlace(r);
 }
