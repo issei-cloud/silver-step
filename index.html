@@ -536,6 +536,16 @@ rt{font-family:var(--f-body);font-size:.55em;font-weight:500;color:var(--muted);
 .setrow b{display:block;font:800 .92rem var(--f-display)}
 .setrow small{display:block;color:var(--muted);font-size:.78rem}
 @media (min-width:1000px){ body[data-view="article"] .app{max-width:780px} body[data-view="note"] .gllist{grid-template-columns:repeat(2,minmax(0,1fr))} }
+/* ===== 選んだ単語の読み方 ===== */
+.selyomi{position:fixed;z-index:300;max-width:min(340px,calc(100vw - 16px));background:var(--ink);color:var(--card);border-radius:14px;padding:8px 10px 8px 12px;box-shadow:0 10px 28px rgba(0,0,0,.28);font-family:var(--f-body);animation:rise .15s}
+.selyomi[hidden]{display:none}
+.selyomi .sy-row{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;line-height:1.5}
+.selyomi .sy-w{font:600 .82rem var(--f-mono);opacity:.75;word-break:break-all}
+.selyomi .sy-y{font:800 1.05rem var(--f-display);letter-spacing:.02em}
+.selyomi .sy-n{font-size:.78rem;opacity:.7}
+.selyomi .sy-act{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.selyomi .sy-act button{font:700 .76rem var(--f-display);color:var(--ink);background:var(--card);border:0;border-radius:999px;padding:5px 11px;cursor:pointer;min-height:30px}
+.selyomi .sy-act button:focus-visible{outline:2px solid var(--cta);outline-offset:2px}
 /* ===== 広い画面（Mac など）：横幅 1000px 以上 ===== */
 .kbdhint{display:none}
 @media (min-width:1000px){
@@ -9959,7 +9969,7 @@ function yomi(w){
   }
   yomiCache.set(w, r); return r;
 }
-const furiOn = () => pref('furi', true), furiCode = () => pref('furiCode', true);
+const furiOn = () => pref('furiAll', false), furiCode = () => pref('furiCode', true);
 const FURI_SKIP = 'rt, rp, ruby, script, style, textarea, input, svg, .console, .nofuri, kbd';
 /* ある範囲の中の英単語に、ruby（フリガナ）を付ける */
 function furi(root){
@@ -10305,7 +10315,7 @@ function articleHTML(){
 function furiSettingsHTML(){
   const t = (k, on, l, s) => '<div class="setrow"><div><b>' + l + '</b><small>' + s + '</small></div><button class="toggle" data-pref="' + k + '" aria-pressed="' + on + '"><span>' + (on ? 'オン' : 'オフ') + '</span></button></div>';
   return '<section class="card"><h3 style="font-size:.95rem;margin-bottom:6px">表示の設定</h3>' +
-    t('furi', furiOn(), '英単語のフリガナ', '例：<ruby class="nofuri">static<rt>スタティック</rt></ruby>。問題文・解説・用語に付きます') +
+    '<p class="small muted" style="margin:0 0 8px">英単語をなぞって選ぶと、その単語の読み方が出ます（いつでも使えます）。</p>' + t('furiAll', furiOn(), 'すべての英単語にフリガナ', '例：<ruby class="nofuri">static<rt>スタティック</rt></ruby>。問題文・解説・用語にいつも付けます') +
     (furiOn() ? t('furiCode', furiCode(), 'コードにもフリガナ', 'プログラムの中の英単語にも付けます') : '') + '</section>';
 }
 
@@ -10314,7 +10324,7 @@ document.addEventListener('click', e => {
   if (b.dataset.save) { const [t, ...r] = b.dataset.save.split('|'); toggleSave(t, r.join('|')); paintSaveBtns(t, r.join('|')); if (view === 'note' && ui.noteTab === 'saved') render(); return; }
   if (b.dataset.notetab) { ui.noteTab = b.dataset.notetab; view = 'note'; render(); window.scrollTo({top:0}); return; }
   if (b.dataset.art) { ui.art = b.dataset.art; view = 'article'; render(); window.scrollTo({top:0}); return; }
-  if (b.dataset.pref) { const k = b.dataset.pref, v = !(k === 'furi' ? furiOn() : furiCode()); setPref(k, v); applyFuriClass(); render(); toast(v ? 'フリガナをオンにしました' : 'フリガナをオフにしました'); return; }
+  if (b.dataset.pref) { const k = b.dataset.pref, v = !(k === 'furiAll' ? furiOn() : furiCode()); setPref(k, v); applyFuriClass(); render(); toast(v ? 'フリガナをオンにしました' : 'フリガナをオフにしました'); return; }
 });
 document.addEventListener('input', e => {
   if (e.target.id !== 'glsearch') return;
@@ -10322,6 +10332,55 @@ document.addEventListener('input', e => {
   document.querySelectorAll('.glrow').forEach(r => { const hit = !q || r.dataset.q.includes(q); r.hidden = !hit; if (hit) n++; });
   const none = document.getElementById('glnone'); if (none) none.hidden = n > 0;
 });
+/* ============ なぞって選んだ英単語の読み方 ============ */
+const selBox = document.createElement('div');
+selBox.className = 'selyomi nofuri'; selBox.hidden = true; selBox.setAttribute('role', 'status'); selBox.setAttribute('aria-live', 'polite');
+document.body.appendChild(selBox);
+let selWords = [], selGl = null, selTimer = 0;
+const canSpeak = 'speechSynthesis' in window;
+function selRange(){
+  const s = window.getSelection(); if (!s || s.isCollapsed || !s.rangeCount) return null;
+  const r = s.getRangeAt(0), host = r.commonAncestorContainer.nodeType === 1 ? r.commonAncestorContainer : r.commonAncestorContainer.parentElement;
+  if (host && host.closest('.selyomi, input, textarea')) return null;
+  return r;
+}
+function selPlace(r){
+  let rc = r.getBoundingClientRect();
+  if (!rc.width && !rc.height) { const l = r.getClientRects(); if (!l.length) return; rc = l[0]; }
+  const h = selBox.offsetHeight, w = selBox.offsetWidth, touch = matchMedia('(pointer:coarse)').matches;
+  let top = touch || rc.top - h - 10 < 8 ? rc.bottom + 10 : rc.top - h - 10;
+  if (top + h > innerHeight - 8) top = Math.max(8, rc.top - h - 10);
+  const left = Math.min(Math.max(8, rc.left + rc.width / 2 - w / 2), innerWidth - w - 8);
+  selBox.style.top = top + 'px'; selBox.style.left = left + 'px';
+}
+function selHide(){ selBox.hidden = true; selWords = []; selGl = null; }
+function selUpdate(){
+  const r = selRange(); if (!r) return selHide();
+  const txt = r.toString().replace(/\s+/g, ' ').trim();
+  if (!txt || txt.length > 120 || !/[A-Za-z]{2}/.test(txt)) return selHide();
+  const seen = new Set(); selWords = (txt.match(/[A-Za-z][A-Za-z0-9]*/g) || []).filter(w => w.length >= 2 && !seen.has(w) && seen.add(w)).slice(0, 6);
+  if (!selWords.length) return selHide();
+  const hit = GTERMS.find(([m]) => m === txt) || (selWords.length === 1 && GTERMS.find(([m]) => m === selWords[0]));
+  selGl = hit ? hit[1] : null;
+  selBox.innerHTML = selWords.map(w => { const y = yomi(w);
+    return '<div class="sy-row"><span class="sy-w">' + esc(w) + '</span>' + (y ? '<span class="sy-y">' + esc(y) + '</span>' : '<span class="sy-n">読みの登録がありません</span>') + '</div>'; }).join('') +
+    ((canSpeak || selGl) ? '<div class="sy-act">' + (canSpeak ? '<button type="button" data-sysay>発音を聞く</button>' : '') + (selGl ? '<button type="button" data-sygl>用語の説明</button>' : '') + '</div>' : '');
+  selBox.hidden = false; selPlace(r);
+}
+document.addEventListener('selectionchange', () => { clearTimeout(selTimer); selTimer = setTimeout(selUpdate, 220); });
+addEventListener('scroll', () => { if (!selBox.hidden) { const r = selRange(); r ? selPlace(r) : selHide(); } }, true);
+addEventListener('resize', () => { if (!selBox.hidden) selHide(); });
+selBox.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') e.preventDefault(); });
+selBox.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.hasAttribute('data-sysay')) {
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(selWords.join(' ')); u.lang = 'en-US'; u.rate = .85; speechSynthesis.speak(u); } catch(err) {}
+  } else if (b.hasAttribute('data-sygl') && selGl) {
+    const k = selGl; window.getSelection().removeAllRanges(); selHide(); openGloss(k);
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !selBox.hidden) { window.getSelection().removeAllRanges(); selHide(); } });
+if (!pref('selHint', false)) { setPref('selHint', true); setTimeout(() => toast('英単語をなぞって選ぶと、読み方が出ます'), 1200); }
 furiObs.observe(document.body, {childList:true, subtree:true});
 applyFuriClass(); furi(document.body);
 </script>
