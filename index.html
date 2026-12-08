@@ -483,6 +483,68 @@ section.sheet.gls{z-index:61}
 .glr ul{margin:0;padding-left:1.2em;display:grid;gap:5px;font-size:.88rem;line-height:1.6}
 .glt{margin:0;background:var(--cta-soft);border-radius:12px;padding:8px 12px;font-size:.86rem}
 .glt b{display:block;color:var(--cta);font:800 .8rem var(--f-display)}
+/* ===== 広い画面（Mac など）：横幅 1000px 以上 ===== */
+.kbdhint{display:none}
+@media (min-width:1000px){
+  body{font-size:15.5px}
+  .app{max-width:960px;padding-inline:40px;padding-block:32px 56px}
+  /* メニューは左のサイドバーに */
+  body[data-nav="1"]{padding-left:232px}
+  .nav{top:0;bottom:0;right:auto;width:232px;border-top:none;border-right:1px solid var(--line);padding:28px 14px;display:flex;flex-direction:column}
+  .nav::before{content:"Silver ステップ";display:block;font:800 1.12rem var(--f-display);color:var(--brand);padding:0 12px 20px;letter-spacing:.02em}
+  .nav div{display:flex;flex-direction:column;gap:4px;max-width:none;margin:0}
+  .navb{flex-direction:row;justify-content:flex-start;gap:12px;padding:11px 14px;font-size:.92rem;width:100%}
+  .navb svg{width:22px;height:22px}
+  .navb[aria-current="page"]{background:var(--brand-soft)}
+  .navb .badge{position:static;margin-left:auto}
+  .toast{left:calc(50% + 116px)}
+  body[data-nav="0"] .toast{left:50%}
+  /* ホーム：2列 */
+  body[data-view="home"] .app>.stack{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}
+  body[data-view="home"] .app>.stack>*{grid-column:1/-1}
+  body[data-view="home"] .app>.stack>.hero{grid-column:1;grid-row:span 2;min-height:100%}
+  body[data-view="home"] .app>.stack>.streak,body[data-view="home"] .app>.stack>.sleepy-cta{grid-column:2}
+  body[data-view="home"] .app>.stack>.quick{grid-column:1}
+  body[data-view="home"] .app>.stack>section:has(.mission){grid-column:2;grid-row:span 2}
+  body[data-view="home"] .app>.stack>section:has(.tiles){grid-column:1}
+  body[data-view="home"] .quick{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* あそぶ・一覧 */
+  body[data-view="fun"] .app>.stack{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  body[data-view="fun"] .app>.stack>*{grid-column:1/-1}
+  body[data-view="fun"] .app>.stack>.sleepy,body[data-view="fun"] .app>.stack>.sprint-card{grid-column:auto;min-height:100%}
+  .trgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  body[data-view="sprint"] .app,body[data-view="today"] .app,body[data-view="result"] .app{max-width:720px}
+  body[data-view="note"] .app,body[data-view="stats"] .app,body[data-view="pick"] .app,body[data-view="examIntro"] .app,body[data-view="examResult"] .app{max-width:860px}
+  /* 問題・本番・なりきりCPU：左にコード、右に答えと解説 */
+  body[data-view="play"] .app,body[data-view="exam"] .app,body[data-view="trace"] .app{max-width:1280px}
+  .split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(360px,1fr);gap:22px;align-items:start}
+  .split-l{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;border-radius:18px}
+  body[data-view="exam"] .split-l{top:110px;max-height:calc(100vh - 200px)}
+  .split-r{display:grid;gap:14px;min-width:0}
+  .split-r>.fb{margin:0}
+  .split-r>.sticky-next{margin-top:0}
+  .split .code{font-size:.92rem}
+  .exbar{margin-inline:-40px;padding:12px 40px 10px}
+  .exnav div{max-width:1200px}
+  .trwrap .split .trcode{margin:0}
+  .split-r>.tapq{margin:0;padding:12px 14px;background:var(--find-soft);border-radius:14px}
+  .kbdhint{display:block;margin:0;font-size:.78rem;color:var(--muted)}
+  .kbdhint kbd{font:700 .72rem var(--f-mono);background:var(--card);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 6px;margin:0 2px}
+  body[data-view="stats"] .chart svg{max-height:240px;display:block;margin:0 auto}
+  /* 下から出るシートとダイアログは真ん中に */
+  .sheet{left:max(0px,calc(50% - 340px));right:max(0px,calc(50% - 340px));border-radius:22px 22px 0 0}
+  body[data-nav="1"] .sheet{left:max(232px,calc(50% + 116px - 340px));right:max(0px,calc(50% - 116px - 340px))}
+}
+@media (min-width:1000px) and (hover:hover){
+  .opt:hover:not(:disabled),.tropt:hover:not(:disabled){border-color:var(--brand)}
+  .navb:hover{background:var(--bg);color:var(--ink)}
+  .trcard:hover,.qbtn:hover,.revq:hover,.kind button:hover{border-color:var(--brand)}
+  .trcode button.l:hover{background:var(--find-soft)}
+}
+@media (min-width:1400px){
+  .app{max-width:1040px}
+  body[data-view="play"] .app,body[data-view="exam"] .app,body[data-view="trace"] .app{max-width:1360px}
+}
 </style>
 </head>
 <body>
@@ -7992,6 +8054,7 @@ function render(){
   document.querySelector('.nav').hidden = view === 'play' || view === 'exam' || view === 'sprint' || view === 'trace';
   paintSync(); paintTimer();
   if (view === 'sprint' && SP && SP.phase === 'play') paintSprint();
+  desktopLayout();
 }
 
 function greet(){ const h = new Date().getHours(); return h < 5 ? 'こんばんは' : h < 11 ? 'おはよう' : h < 18 ? 'こんにちは' : 'こんばんは'; }
@@ -9210,7 +9273,7 @@ function traceNext(){
   if (st.ask) TR.ord = st.ask.o ? mix(st.ask.o.map((_, j) => j)) : null;
   else if (st.out) TR.out += st.out;
   render();
-  const now = document.querySelector('.trcode .now'); if (now && now.scrollIntoView) { const r = now.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight * .6) now.scrollIntoView({block:'center', behavior:'smooth'}); }
+  const now = document.querySelector('.trcode .now'); const box = now && now.closest('.split-l'); if (box) { const r = now.getBoundingClientRect(), br = box.getBoundingClientRect(); if (r.top < br.top + 40 || r.bottom > br.bottom - 40) box.scrollTo({top:box.scrollTop + r.top - br.top - box.clientHeight / 2, behavior:'smooth'}); } else if (now && now.scrollIntoView) { const r = now.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight * .6) now.scrollIntoView({block:'center', behavior:'smooth'}); }
 }
 function traceAnswer(j){
   const st = TR.p.steps[TR.i]; if (!st.ask || TR.answered) return;
@@ -9711,6 +9774,63 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.q
 
 render();
 setTimeout(connectCloud, 0);
+
+/* ============ 広い画面（Mac など）のレイアウトとキーボード操作 ============ */
+function isWide(){ return matchMedia('(min-width: 1000px)').matches; }
+function moveAfter(anchor, into){ let n = anchor.nextElementSibling; while (n) { const nx = n.nextElementSibling; into.appendChild(n); n = nx; } }
+function kbdHint(kind){
+  const p = document.createElement('p'); p.className = 'kbdhint';
+  p.innerHTML = kind === 'exam' ? 'キーボード：<kbd>1</kbd>〜<kbd>6</kbd> で選ぶ　<kbd>←</kbd><kbd>→</kbd> で前後の問題' : kind === 'trace' ? 'キーボード：<kbd>1</kbd>〜<kbd>3</kbd> で答える　<kbd>Enter</kbd> で次の行へ' : 'キーボード：<kbd>1</kbd>〜<kbd>6</kbd> で選ぶ　<kbd>Enter</kbd> で決定・次へ';
+  return p;
+}
+function desktopLayout(){
+  document.body.dataset.view = view;
+  document.body.dataset.nav = document.querySelector('.nav').hidden ? '0' : '1';
+  if (!isWide()) return;
+  const a = document.getElementById('app');
+  if (view === 'play' || view === 'exam') {
+    const card = a.querySelector(':scope > .card'); if (!card) return;
+    const anchor = card.querySelector(':scope > pre.code') || card.querySelector(':scope > .qtext'); if (!anchor) return;
+    const split = document.createElement('div'), L = document.createElement('div'), R = document.createElement('div'), rc = document.createElement('div');
+    split.className = 'split'; L.className = 'split-l'; R.className = 'split-r'; rc.className = 'card';
+    moveAfter(anchor, rc);
+    let s = card.nextElementSibling;
+    while (s) { const nx = s.nextElementSibling; if (!s.matches('.exnav')) R.appendChild(s); s = nx; }
+    card.before(split); L.appendChild(card); if (rc.children.length) R.prepend(rc); R.appendChild(kbdHint(view)); split.append(L, R);
+  }
+  if (view === 'trace') {
+    const wrap = a.querySelector('.trwrap'), code = wrap && wrap.querySelector(':scope > pre.trcode');
+    if (!code || !TR || TR.i < 0 || TR.done) return;
+    const split = document.createElement('div'), L = document.createElement('div'), R = document.createElement('div');
+    split.className = 'split'; L.className = 'split-l'; R.className = 'split-r';
+    const tapq = wrap.querySelector(':scope > .tapq');
+    moveAfter(code, R);
+    code.before(split); L.appendChild(code); if (tapq) R.prepend(tapq); R.appendChild(kbdHint('trace')); split.append(L, R);
+  }
+}
+matchMedia('(min-width: 1000px)').addEventListener('change', () => render());
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
+  const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+  if (document.querySelector('.gls, .overlay')) return;
+  if (view !== 'play' && view !== 'exam' && view !== 'trace') return;
+  const k = e.key;
+  const n = /^[1-9]$/.test(k) ? +k - 1 : (view !== 'trace' && /^[a-fA-F]$/.test(k) ? k.toLowerCase().charCodeAt(0) - 97 : -1);
+  if (n >= 0) {
+    const list = [...document.querySelectorAll(view === 'trace' ? '.tropt:not([disabled])' : '.opts .opt:not([disabled])')];
+    if (list[n]) { e.preventDefault(); list[n].click(); }
+    return;
+  }
+  if (k === 'Enter') {
+    const b = document.querySelector('[data-trnext], [data-commit]:not([disabled]), .sticky-next button, .split-r .btn.cta:not([disabled])');
+    if (b && !(view === 'exam')) { e.preventDefault(); b.click(); }
+    return;
+  }
+  if (view === 'exam' && (k === 'ArrowRight' || k === 'ArrowLeft')) {
+    const btns = document.querySelectorAll('.exnav button'); const b = k === 'ArrowRight' ? btns[btns.length - 1] : btns[0];
+    if (b && !b.disabled) { e.preventDefault(); b.click(); }
+  }
+});
 </script>
 </body>
 </html>
