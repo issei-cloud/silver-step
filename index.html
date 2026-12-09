@@ -10290,6 +10290,66 @@ m()、m(1)、m(1, 2, 3) のどれでも受ける。何でも受けられるの�
 
 > ※ 正確には「ピッタリ」と「広げる」は同じ段階で、その中でいちばん近い型（ピッタリ）が選ばれます。覚え方は4段階のままで大丈夫です。
 `},
+{id:'cnt-check', ch:3, title:'check と cnt で短絡評価を数える', sub:'オウム返しのメソッドと、if・else の分かれ道', md:`
+\`\`\`
+static int cnt = 0;
+static boolean check(boolean r) {
+    cnt++;      // 呼ばれた回数を数える
+    return r;   // 受け取った値をそのまま返す
+}
+\`\`\`
+**check は何も比較していません。** 呼ばれた回数を数えて、渡された値をそのまま返すだけ（オウム返し）。
+- check(false) → cnt が 1 増える、結果は false
+- check(true) → cnt が 1 増える、結果は true
+
+> cnt は「何回呼ばれたか」のカウンター。短絡評価で飛ばされた check は呼ばれないので、cnt が増えない
+
+## 例：8行目
+\`\`\`
+if (check(false) && check(true) || check(true) & check(false))
+\`\`\`
+計算の順番（優先順位）は **& → && → ||**。かっこを付けると：
+\`\`\`
+(check(false) && check(true)) || (check(true) & check(false))
+\`\`\`
+1. check(false) → cnt=1、false
+2. && の左が false → 右の check(true) は **飛ばす**（cnt は増えない）。左のかっこは false
+3. || の左が false → まだ決まらないので、右のかっこへ
+4. check(true) → cnt=2、true
+5. & は短絡しない → check(false) も必ず呼ぶ → cnt=3、false
+6. true & false → false。全体は false || false → **false**
+7. false なので else へ → F を出す。最後に cnt → **F3**
+
+## false || false が false になる理由
+記号 || は「**どちらか1つでも true なら true**」。
+
+| 左 | 右 | 結果 |
+|---|---|---|
+| true | true | true |
+| true | false | true |
+| false | true | true |
+| false | false | **false** |
+
+両方 false のときだけ false になる。（&& は「両方 true のときだけ true」）
+
+## false だと else に入る理由
+if は分かれ道。（ ）の中の答えで、どちらか **片方だけ** を実行する。
+\`\`\`
+if (条件) {
+    // 条件が true のときだけ
+} else {
+    // 条件が false のときだけ
+}
+\`\`\`
+条件が false → if の { } は飛ばして、else の { } を実行。そのあと if 文の外（println(cnt)）へ進む。
+
+## 暗記すること
+1. && と || は答えが決まったら右を飛ばす。& と | は必ず両方実行する
+2. && は左が false なら右を飛ばす。|| は左が true なら右を飛ばす
+3. 優先順位は & → ^ → | → && → ||（& のなかまが先、&& と || はあと）
+4. || は両方 false のときだけ false。&& は両方 true のときだけ true
+5. if の条件が false なら else へ。片方だけ実行される
+`},
 {id:'sb', ch:2, title:'StringBuilder と toString', sub:'自分が変わる文字列と、変わらない文字列', md:`
 - **String**：一度作ると変わらない（不変）。toUpperCase なども新しい文字列を返すだけ
 - **StringBuilder**：append・insert・delete・reverse などで **自分自身が変わる**
