@@ -10983,7 +10983,113 @@ const OX = [
 [0,'try-with-resources の ( ) には、どんなオブジェクトでも書ける','AutoCloseable を実装したものだけ。',7],
 [1,'例外を catch したら、そのあとの処理は普通に続く','プログラムは止まらない。',7],
 [1,'ClassCastException は、キャストに失敗したときの例外','中身の型が合わないとき。',7],
-[0,'catch (Exception e) のあとに catch (IOException e) を書ける','親が先だと子に届かないので、コンパイルエラー。',7]
+[0,'catch (Exception e) のあとに catch (IOException e) を書ける','親が先だと子に届かないので、コンパイルエラー。',7],
+[1,"型名が前に付いている行は、新しい箱を作る（宣言）","型名がない行は、すでにある箱に入れる（代入）。",5,'nb'],
+[0,"メソッドの中で名前を探すときは、フィールドから先に探す","近いものから：引数・ローカル変数 → フィールド。",5,'nb'],
+[1,"this.x は、必ずフィールドの x を指す","this がなければ、引数・ローカル変数が先。",5,'nb'],
+[0,"引数とフィールドが同じ名前のとき、x = x; でフィールドに値が入る","左も右も引数。フィールドは変わらない。",5,'nb'],
+[1,"メソッドの中で宣言した変数は、メソッドが終わると消える","境界は { }。",5,'nb'],
+[1,"static メソッドから、static でないフィールドを直接使うとコンパイルエラー","先生（static）は生徒のノートを触れない。",5,'nb'],
+[0,"main メソッドの中では this が使える","main は static。自分の実体（this）がない。",5,'nb'],
+[1,"static メソッドの中でも、s.count のように実体を指定すればフィールドを使える","どの生徒のノートか指定しているのでOK。",5,'nb'],
+[0,"static でないメソッドも、クラス名.メソッド() で呼べる","クラス名で呼べるのは static だけ。",5,'nb'],
+[1,"static でないメソッドから、static フィールドは使える","生徒も黒板は見られる。",5,'nb'],
+[1,"static フィールドは、実体がいくつあっても1つだけ","a.next = 10 も黒板を書き換える。",5,'nb'],
+[0,"private のメンバーは、同じパッケージのクラスからも使える","private はそのクラスの { } の中だけ。",5,'nb'],
+[1,"protected は、別パッケージでも子クラスなら使える","「何も付けない」より広い。",5,'nb'],
+[0,"何も付けないメンバーは、別パッケージの子クラスから使える","同じパッケージだけ。",5,'nb'],
+[1,"メソッドを呼ぶときは、引数がなくても ( ) が必要","getValue だけだと変数を探してエラー。",5,'nb'],
+[1,"メソッド呼び出しは、終わると return した値に置き換わる","getNum() + 1 は 5 + 1 になる。",5,'nb'],
+[1,"名前で特別に動くのは main・コンストラクタ・toString だけ","test や init は呼ばれたときだけ動く。",5,'nb'],
+[0,"record Item(String name) は getName() を自動で作る","作られるのは name()。get は付かない。",5,'nb'],
+[0,"record は、引数なしのコンストラクタも自動で作る","作られるのは全部受け取る形だけ。",5,'nb'],
+[1,"コンストラクタを1つも書かないと、引数なしのコンストラクタが自動で作られる","1つでも書いたら作られない。",5,'nb'],
+[1,"this(...) は、自分のクラスの別のコンストラクタを呼ぶ","super(...) は親のコンストラクタ。",5,'nb'],
+[0,"this(...) は、コンストラクタの中なら何行目にも書ける","1行目だけ。",5,'nb'],
+[1,"オーバーロードは、名前が同じで ( ) の中の型・数・順番が違うメソッド","戻り値は自由。",5,'nb'],
+[0,"戻り値の型だけが違うメソッドは、オーバーロードとして書ける","( ) が同じならエラー。",5,'nb'],
+[0,"int[] は、long[] を受け取るメソッドに渡せる","配列は広げられない。",5,'nb'],
+[1,"int[] は、Object を受け取るメソッドに渡せる","配列そのものは Object の一種。",5,'nb'],
+[0,"int[] は、Object[] を受け取るメソッドに渡せる","int は Object ではない。",5,'nb'],
+[1,"親と子に同じ名前のフィールドがあると、箱が2つ並ぶ","上書きされない。",6,'nb'],
+[1,"フィールドは、変数（リモコン）の型で決まる","A a = new B(); の a.x は A の x。",6,'nb'],
+[0,"どのメソッドが動くかは、変数（リモコン）の型で決まる","中身で決まる（子が上書きしていれば子）。",6,'nb'],
+[1,"呼べるメソッドかどうかは、変数（リモコン）の型で決まる","型のクラスにないメソッドはエラー。",6,'nb'],
+[1,"親に書かれたメソッドの中の変数は、親の棚を見る","親は子のことを知らない。",6,'nb'],
+[1,"子のコンストラクタの1行目には、見えない super(); がある","いつも引数なし。",6,'nb'],
+[0,"子のコンストラクタに引数があれば、見えない super() にも同じ引数が渡される","見えない super() はいつも引数なし。",6,'nb'],
+[1,"子を new すると、親 → 子の順にコンストラクタの中身が動く","new C() で A・B・C の順。",6,'nb'],
+[1,"キャスト (B) b をしても、実体は増えない","リモコンの付け替えだけ。",6,'nb'],
+[0,"(A) b.test() は、b を A にしてから test() を呼ぶ",". が先。b.test() が先に動く。",6,'nb'],
+[1,"super.method() は、子が上書きしていても親のメソッドを呼ぶ","親を動かしたいときだけ super. と書く。",6,'nb'],
+[1,"abstract メソッドは { } を書かず ; で終わる","abstract あり ⇔ { } なし。",6,'nb'],
+[0,"abstract クラスには、abstract メソッドしか書けない","ふつうのメソッドも static も書ける。",6,'nb'],
+[0,"abstract クラスは new できる","new できない。",6,'nb'],
+[1,"interface のメソッドは、何も書かなくても public abstract","実装側は public で。",6,'nb'],
+[0,"interface を実装するメソッドは、何も付けなくてよい","public より狭くなってエラー。",6,'nb'],
+[1,"オーバーライドでは、アクセスを同じか広くしかできない","狭くするとエラー。",6,'nb'],
+[1,"オーバーライドの戻り値は、同じ型か子の型ならよい","Number → Integer はOK。",6,'nb'],
+[0,"オーバーライドの戻り値を、親の型に広げてもよい","String → Object はエラー。",6,'nb'],
+[1,"2つの interface から同じ default メソッドを受け取ったら、自分でオーバーライドが必要","しないとエラー。",6,'nb'],
+[1,"interface B の default メソッドを呼ぶには B.super.hello() と書く","インタフェース名.super.メソッド()。",6,'nb'],
+[1,"sealed で許可された子は、final・sealed・non-sealed のどれかを付ける","abstract は数に入らない。",6,'nb'],
+[0,"sealed を付けたクラスに、子がいなくてもよい","sealed には子が必要。",6,'nb'],
+[1,"permits は、子が同じファイルにあれば省略できる","Java が自動で見つける。",6,'nb'],
+[0,"instanceof のパターン変数は、else の中でも使える","true のときだけ使える。",6,'nb'],
+[1,"中身が違う型にキャストすると、実行時に ClassCastException","(Item) new Object() など。",6,'nb'],
+[1,"continue は、残りを飛ばして次の周へ進む","ループは続く。",4,'nb'],
+[0,"switch の中の break は、外側のループも抜ける","switch だけ抜ける。",4,'nb'],
+[1,"continue のすぐ下（同じ { } の中）に行があると、コンパイルエラー","絶対に届かないから。",4,'nb'],
+[0,"if (…) { break; } のすぐ下（if の外）の行は、コンパイルエラー","if が false なら届くのでOK。",4,'nb'],
+[1,"1周の中で、各行は上から1回ずつ実行される","} に着いたら for の行に戻る。",4,'nb'],
+[1,"switch 文で break がないと、下の case へ流れ落ちる","-> の形（switch 式）は流れない。",3,'nb'],
+[0,"switch 式（case 1 ->）も、break がないと流れ落ちる","-> は流れない。",3,'nb'],
+[1,"switch 式の { } の中から値を返すときは yield を使う","return ではない。",3,'nb'],
+[1,"x++ は、式の中では増える前の値として使われる","そのあと x が増える。",3,'nb'],
+[0,"++x は、式の中では増える前の値として使われる","先に増やしてから使う。",3,'nb'],
+[1,"1 + 2 + \"A\" は \"3A\" になる","左から。文字列が出るまでは足し算。",3,'nb'],
+[0,"\"A\" + 1 + 2 は \"A3\" になる","\"A12\"。文字列のあとはつなげ算。",3,'nb'],
+[1,"int の配列で n[0] + n[1] + n[2] は足し算になる","文字列が混ざっていない。",3,'nb'],
+[1,"a = b = 5; は、b が先に 5 になる","代入は右から。",3,'nb'],
+[0,"true != true は true","「違う？」→ 同じなので false。",3,'nb'],
+[1,"& と | は、左の結果に関係なく右も必ず実行する","&& と || は右を飛ばすことがある。",3,'nb'],
+[0,"&& は、左が true なら右を飛ばす","左が false なら飛ばす。",3,'nb'],
+[1,"char c = 'A'; c += 2; はコンパイルできる","複合代入は自動でキャストされる。",3,'nb'],
+[1,"String のメソッドは、元の文字列を書き換えない","左に = があるかを見る。",2,'nb'],
+[0,"s.toUpperCase(); と書くと、s が大文字になる","受け取っていないので変わらない。",2,'nb'],
+[1,"StringBuilder の append や reverse は、自分自身が変わる","String とは逆。",2,'nb'],
+[1,"同じ文字のリテラル \"sample\" は、何回書いてもプールに1つ","new String は書くたびに1つ。",2,'nb'],
+[0,"String e = c; と書くと、String の実体が1つ増える","リモコンのコピーだけ。",2,'nb'],
+[1,"\"ja\" + \"va\" はコンパイル時に \"java\" になり、プールの \"java\" と == で true","リテラルどうしの +。",2,'nb'],
+[0,"String a = \"ja\"; のとき、a + \"va\" もプールの \"java\" と == で true","変数を使うと実行時に新しく作るので false。",2,'nb'],
+[1,"new String[3] の中身は、最初は全部 null","数の配列なら 0。",2,'nb'],
+[0,"println(null) は NullPointerException になる","「null」と表示されるだけ。",2,'nb'],
+[1,"2次元配列の clone は、中の行を共有する（浅いコピー）","外側の棚だけ新しい。",2,'nb'],
+[0,"配列の equals は、中身が同じなら true","== と同じ（同じ実体か）。",2,'nb'],
+[0,"int[] a = new int[]; と書ける","new のあとの [ ] に数（または { } の中身）が必要。",2,'nb'],
+[1,"代入の向きは「右の型 → 左の型」","左が狭ければエラー。",2,'nb'],
+[1,"long を float に入れるのは、キャストなしでできる","右向き（広げる）。",2,'nb'],
+[0,"double を int に入れるのは、キャストなしでできる","(int) が必要。",2,'nb'],
+[1,"byte b = 10; はコンパイルできる","定数で範囲内なら特例でOK。",2,'nb'],
+[0,"int i = 10; byte c = i; はコンパイルできる","変数は範囲内でもキャストが必要。",2,'nb'],
+[1,"(char) 97 は 'a'","'A' は 65。",2,'nb'],
+[1,"var は、メソッドの中のローカル変数にだけ使える","フィールド・戻り値・引数は×。",2,'nb'],
+[0,"var x; と書いて、あとで x = 3; と入れられる","宣言のときに右側が必要。",2,'nb'],
+[0,"var a = 0; のあと a = \"0\"; と書ける","型は int に決まって変わらない。",2,'nb'],
+[1,"var x = new ArrayList<>(); は ArrayList<Object> になる","何でも入る。",2,'nb'],
+[0,"var y = null; はコンパイルできる","null だけでは型が決まらない。",2,'nb'],
+[1,"例外が起きたら、その行で止まり、残りは飛ばされる","catch を探して飛ぶ。",7,'nb'],
+[1,"catch は上から見て、合った最初の1つだけに入る","親の catch は子の例外も受け止める。",7,'nb'],
+[0,"catch (RuntimeException e) は NullPointerException を受け止められない","NPE は RuntimeException の子なので受け止める。",7,'nb'],
+[1,"\"ok\".equals(s) は、s が null でも例外にならない","s.equals(\"ok\") なら NullPointerException。",7,'nb'],
+[1,"try-with-resources は、本体 → close → catch → finally の順","close は catch より先。",7,'nb'],
+[1,"try-with-resources で2つ開いたら、閉じるのは開けた逆の順","1→2 で開けたら 2→1。",7,'nb'],
+[1,"戻り値があるメソッドで、return が for の中にしかないとコンパイルエラー","1回もまわらない道がある。",7,'nb'],
+[1,"extends Exception の自作例外を投げるメソッドには throws が必要","チェック例外だから。",7,'nb'],
+[1,"javac A.java で、ファイルの中のクラス全部の class ファイルができる","だから java B も動く。",1,'nb'],
+[1,"java Sample.java は、コンパイルと実行を1回で行う","ソースファイルモード。",1,'nb'],
+[0,"java Sample.java は、ファイルの最後のクラスの main を動かす","最初のクラス。",1,'nb'],
+[1,"ファイルが複数ある問題は、main を持つクラスから読む","ほかは部品。呼ばれたら見に行く。",1,'nb']
 ];
 
 /* なりきりCPU：コードを1行ずつ、自分がコンピュータになって動かす
@@ -11518,8 +11624,9 @@ function tracesHTML(){
 /* ---- ○×スプリント ---- */
 const oxKey = i => OX[i][1];
 function mix(a){ return a.map(v => [v, Math.random()]).sort((x, y) => x[1] - y[1]).map(x => x[0]); }
+const oxIn = (o, ch) => !ch || (ch === 99 ? o[4] === 'nb' : o[3] === ch);
 function buildDeck(ch){
-  const pool = OX.map((_, i) => i).filter(i => !ch || OX[i][3] === ch);
+  const pool = OX.map((_, i) => i).filter(i => oxIn(OX[i], ch));
   const missed = new Set(funState().oxMiss || []);
   const miss = mix(pool.filter(i => missed.has(oxKey(i)))).slice(0, 8);
   const rest = mix(pool.filter(i => !miss.includes(i)));
@@ -11591,11 +11698,11 @@ function sprintEnd(){
 function sprintSetupHTML(){
   const s = ui.sp, F = funState(), key = bestKey(s.mode, s.ch);
   const log = (F.spLog || []).filter(x => x.m === key).slice(-10), mx = Math.max(5, ...log.map(x => x.s));
-  const cnt = OX.filter(o => !s.ch || o[3] === s.ch).length;
+  const cnt = OX.filter(o => oxIn(o, s.ch)).length;
   return '<div class="stack"><div class="row" style="gap:10px"><button class="qclose" data-go="fun" aria-label="もどる">' + I.x + '</button><h1 style="font-size:1.3rem">○×スプリント</h1></div>' +
     '<section class="card"><h3 class="h3s">遊び方</h3><div class="kind">' + Object.keys(SPMODE).map(m => '<button data-spmode="' + m + '" aria-pressed="' + (s.mode === m) + '"><span class="flame" style="background:var(--find-soft);color:var(--find)">' + (m === 'sd' ? I.flame.replace('var(--xp)', 'currentColor') : I.clock) + '</span><span><b>' + SPMODE[m].label + '</b><small>' + SPMODE[m].sub + '</small></span><span class="kbest">ベスト ' + spBest(m, s.ch) + '</span></button>').join('') + '</div></section>' +
-    '<section class="card"><h3 class="h3s">出題する分野 <span class="small muted">（' + cnt + '問）</span></h3><div class="chips"><button class="chip" data-spch="0" aria-pressed="' + (!s.ch) + '">おまかせ</button>' + Object.keys(CH).map(n => '<button class="chip" data-spch="' + n + '" aria-pressed="' + (s.ch === +n) + '">' + n + ' ' + esc(CH[n]) + '</button>').join('') + '</div></section>' +
-    (log.length ? '<section class="card"><h3 class="h3s">最近の記録 <span class="small muted">（' + esc(SPMODE[s.mode].label) + (s.ch ? '・第' + s.ch + '章' : '') + '）</span></h3><div class="splog">' + log.map(x => '<div><i style="height:' + Math.max(4, x.s / mx * 100) + '%"></i><span>' + x.s + '</span></div>').join('') + '</div></section>' : '') +
+    '<section class="card"><h3 class="h3s">出題する分野 <span class="small muted">（' + cnt + '問）</span></h3><div class="chips"><button class="chip" data-spch="0" aria-pressed="' + (!s.ch) + '">おまかせ</button>' + '<button class="chip" data-spch="99" aria-pressed="' + (s.ch === 99) + '">暗記ノートから</button>' + Object.keys(CH).map(n => '<button class="chip" data-spch="' + n + '" aria-pressed="' + (s.ch === +n) + '">' + n + ' ' + esc(CH[n]) + '</button>').join('') + '</div></section>' +
+    (log.length ? '<section class="card"><h3 class="h3s">最近の記録 <span class="small muted">（' + esc(SPMODE[s.mode].label) + (s.ch === 99 ? '・暗記ノート' : s.ch ? '・第' + s.ch + '章' : '') + '）</span></h3><div class="splog">' + log.map(x => '<div><i style="height:' + Math.max(4, x.s / mx * 100) + '%"></i><span>' + x.s + '</span></div>').join('') + '</div></section>' : '') +
     '<div class="row" style="justify-content:space-between"><span class="small muted">効果音</span><button class="toggle" data-spsound aria-pressed="' + soundOn + '"><span>' + (soundOn ? 'オン' : 'オフ') + '</span></button></div>' +
     '<button class="btn cta wide spstart" data-spgo>スタート</button></div>';
 }
