@@ -331,6 +331,7 @@ pre.code .l::before{counter-increment:ln;content:counter(ln);display:inline-bloc
 .spb:active{transform:scale(.94)}
 .spb.o{background:var(--ok-soft);color:var(--ok)}
 .spb.x{background:var(--cta-soft);color:var(--cta)}
+.spcode{margin:0;max-width:100%;overflow-x:auto;text-align:left;font:600 .8rem/1.5 var(--f-mono);background:var(--code,rgba(127,127,127,.1));border-radius:10px;padding:8px 10px;white-space:pre}.spcode.sm{font-size:.74rem;margin:4px 0}
 .spprev{min-height:64px;font-size:.82rem;line-height:1.5;border-radius:14px;padding:8px 12px;margin-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
 .spprev b{display:block;font:800 .82rem var(--f-display)}
 .spprev.ok{background:var(--ok-soft)}.spprev.ok b{color:var(--ok)}
@@ -12823,7 +12824,121 @@ const OX = [
 [0, "java Hello.java を実行すると Hello.class ができる", "ソースファイルモードは .class を作らない。作るのは javac。", 1, "nb"],
 [1, "javac -d out … でコンパイルしたら、実行は java -cp out パッケージ.クラス", "-d で置いた場所を -cp で教える。", 1, "nb"],
 [1, "String[][] を for-each で回すと、取り出す型は String[]", "[] が1つ減る。", 4, "nb"],
-[0, "自作クラスの equals は、書かなくても中身を比べる", "書かないと Object の equals（== と同じ）。", 2, "nb"]
+[0, "自作クラスの equals は、書かなくても中身を比べる", "書かないと Object の equals（== と同じ）。", 2, "nb"],
+[0, "このコードはコンパイルできる？", "n は static なし（ノート）。static メソッドから直接使えない。（static の中で使えるもの）", 5, "ce", "// クラスの中\nint n;\nstatic void f() { n++; }"],
+[1, "このコードはコンパイルできる？", "n も static（黒板）なので使える。（static の中で使えるもの）", 5, "ce", "// クラスの中\nstatic int n;\nstatic void f() { n++; }"],
+[1, "このコードはコンパイルできる？", "static でないメソッドからは、ノートを使える。（static の中で使えるもの）", 5, "ce", "// クラスの中\nint n;\nvoid f() { n++; }"],
+[0, "このコードはコンパイルできる？", "f は static なし。static の g から直接呼べない。（static の中で使えるもの）", 5, "ce", "// クラスの中\nvoid f() { }\nstatic void g() { f(); }"],
+[0, "このコードはコンパイルできる？", "main は static。static の中に this はない。（static の中で使えるもの）", 5, "ce", "// main の中\nthis.toString();"],
+[1, "このコードはコンパイルできる？", "new で作った実物（リモコン）経由なら呼べる。（static の中で使えるもの）", 5, "ce", "// main の中\nMain m = new Main();\nm.toString();"],
+[0, "このコードはコンパイルできる？", "x はローカル変数。値を入れずに使っている。（ローカル変数（机））", 2, "ce", "// main の中\nint x;\nSystem.out.println(x);"],
+[1, "このコードはコンパイルできる？", "使う前に代入しているので OK。（ローカル変数（机））", 2, "ce", "// main の中\nint x;\nx = 3;\nSystem.out.println(x);"],
+[1, "このコードはコンパイルできる？", "x はフィールド（棚）。自動で 0 が入る。（ローカル変数（机））", 2, "ce", "// クラスの中\nint x;\nvoid f() { System.out.println(x); }"],
+[0, "このコードはコンパイルできる？", "if に入らないと x に値が入らない。「入らないかもしれない」だけでエラー。（ローカル変数（机））", 2, "ce", "// main の中\nint x;\nif (args.length > 0) x = 1;\nSystem.out.println(x);"],
+[1, "このコードはコンパイルできる？", "if でも else でも必ず値が入る。（ローカル変数（机））", 2, "ce", "// main の中\nint x;\nif (args.length > 0) x = 1; else x = 2;\nSystem.out.println(x);"],
+[0, "このコードはコンパイルできる？", "同じ { } の中で a を2回宣言している。（ローカル変数（机））", 2, "ce", "// main の中\nint a = 1;\nint a = 2;"],
+[1, "このコードはコンパイルできる？", "最初の b は内側の { } の中だけ。外で同じ名前を使える。（ローカル変数（机））", 2, "ce", "// main の中\n{ int b = 1; }\nint b = 2;"],
+[0, "このコードはコンパイルできる？", "10L は long。long（大）→ int（小）はキャストが必要。（型と代入）", 2, "ce", "// main の中\nint i = 10L;"],
+[1, "このコードはコンパイルできる？", "int（小）→ long（大）は自動で広げられる。（型と代入）", 2, "ce", "// main の中\nlong l = 10;"],
+[0, "このコードはコンパイルできる？", "3.0 は double。小数 → int はキャストが必要。（型と代入）", 2, "ce", "// main の中\nint i = 3.0;"],
+[0, "このコードはコンパイルできる？", "1.5 は double。float にするには 1.5f。（型と代入）", 2, "ce", "// main の中\nfloat f = 1.5;"],
+[1, "このコードはコンパイルできる？", "f が付いているので float。（型と代入）", 2, "ce", "// main の中\nfloat f = 1.5f;"],
+[1, "このコードはコンパイルできる？", "範囲内の整数の定数は char に入れられる（'A'）。（型と代入）", 2, "ce", "// main の中\nchar c = 65;"],
+[0, "このコードはコンパイルできる？", "b + 1 の結果は int。int → byte はキャストが必要。（型と代入）", 2, "ce", "// main の中\nbyte b = 10;\nb = b + 1;"],
+[1, "このコードはコンパイルできる？", "+= は自動でキャストしてくれる。（型と代入）", 2, "ce", "// main の中\nbyte b = 10;\nb += 1;"],
+[0, "このコードはコンパイルできる？", "int は String の箱に入らない。（型と代入）", 2, "ce", "// main の中\nString s = 1;"],
+[1, "このコードはコンパイルできる？", "\"\" + 1 は文字列 \"1\"。（型と代入）", 2, "ce", "// main の中\nString s = \"\" + 1;"],
+[0, "このコードはコンパイルできる？", "final は再代入できない。（型と代入）", 2, "ce", "// main の中\nfinal int x = 1;\nx = 2;"],
+[0, "このコードはコンパイルできる？", "int は基本型。メソッドを持たない（. を使えない）。（型と代入）", 2, "ce", "// main の中\nint x = 1;\nx.toString();"],
+[0, "このコードはコンパイルできる？", "null だけでは型が決まらない。（var のルール）", 2, "ce", "// main の中\nvar a = null;"],
+[0, "このコードはコンパイルできる？", "{ } だけでは型が決まらない。（var のルール）", 2, "ce", "// main の中\nvar a = {1, 2};"],
+[1, "このコードはコンパイルできる？", "new int[] で型が int[] に決まる。（var のルール）", 2, "ce", "// main の中\nvar a = new int[]{1, 2};"],
+[0, "このコードはコンパイルできる？", "フィールドに var は使えない。（var のルール）", 2, "ce", "// クラスの中\nvar n = 1;"],
+[0, "このコードはコンパイルできる？", "a は int に決まった。String は入らない。（var のルール）", 2, "ce", "// main の中\nvar a = 1;\na = \"1\";"],
+[1, "このコードはコンパイルできる？", "var は変数の名前としても使える。（var のルール）", 2, "ce", "// main の中\nvar var = 1;"],
+[1, "このコードはコンパイルできる？", "<> の中が空 → 中身は Object。何でも入る。（var のルール）", 2, "ce", "// main の中\nvar list = new java.util.ArrayList<>();\nlist.add(1);\nlist.add(\"a\");"],
+[0, "このコードはコンパイルできる？", "return の直後の行には絶対に届かない。（届かない行（到達不能））", 4, "ce", "// main の中\nreturn;\nSystem.out.println();"],
+[0, "このコードはコンパイルできる？", "continue の直後の行に届かない。（届かない行（到達不能））", 4, "ce", "// main の中\nfor (int i = 0; i < 3; i++) {\n    continue;\n    System.out.println(i);\n}"],
+[1, "このコードはコンパイルできる？", "continue は if の中。i が 1 以外なら届く。（届かない行（到達不能））", 4, "ce", "// main の中\nfor (int i = 0; i < 3; i++) {\n    if (i == 1) continue;\n    System.out.println(i);\n}"],
+[0, "このコードはコンパイルできる？", "while(true) から抜けられないので、後ろの行に届かない。（届かない行（到達不能））", 4, "ce", "// main の中\nwhile (true) { }\nSystem.out.println();"],
+[0, "このコードはコンパイルできる？", "throw の直後の行に届かない。（届かない行（到達不能））", 4, "ce", "// main の中\nthrow new RuntimeException();\nint x = 1;"],
+[1, "このコードはコンパイルできる？", "if の中の return は「届くかもしれない」扱い。エラーにならない。（届かない行（到達不能））", 4, "ce", "// main の中\nif (true) return;\nSystem.out.println(\"x\");"],
+[0, "このコードはコンパイルできる？", "int を返すと宣言したのに return がない。（メソッドの宣言と return）", 5, "ce", "// クラスの中\nint f() { }"],
+[0, "このコードはコンパイルできる？", "void は値を返せない。（メソッドの宣言と return）", 5, "ce", "// クラスの中\nvoid f() { return 1; }"],
+[1, "このコードはコンパイルできる？", "void の return; は OK。（メソッドの宣言と return）", 5, "ce", "// クラスの中\nvoid f() { return; }"],
+[0, "このコードはコンパイルできる？", "b が false のときに return がない。（メソッドの宣言と return）", 5, "ce", "// クラスの中\nint f(boolean b) {\n    if (b) return 1;\n}"],
+[1, "このコードはコンパイルできる？", "どちらの道でも return がある。（メソッドの宣言と return）", 5, "ce", "// クラスの中\nint f(boolean b) {\n    if (b) return 1;\n    else return 0;\n}"],
+[0, "このコードはコンパイルできる？", "String は char に入らない。（メソッドの宣言と return）", 5, "ce", "// クラスの中\nchar f(String s) { return s; }"],
+[0, "このコードはコンパイルできる？", "中身がないのに abstract がない。（メソッドの宣言と return）", 5, "ce", "// クラスの中\nvoid f();"],
+[0, "このコードはコンパイルできる？", "Main は abstract クラスではない。abstract メソッドを持てない。（メソッドの宣言と return）", 5, "ce", "// クラスの中\nabstract void f();"],
+[0, "このコードはコンパイルできる？", "なし → private は狭くしている。（オーバーライド）", 6, "ce", "class A { void m() { } }\nclass B extends A { private void m() { } }"],
+[1, "このコードはコンパイルできる？", "protected → public は広くしている。（オーバーライド）", 6, "ce", "class A { protected void m() { } }\nclass B extends A { public void m() { } }"],
+[0, "このコードはコンパイルできる？", "interface の m は見えない public。なし は狭い。（オーバーライド）", 6, "ce", "interface I { void m(); }\nclass C implements I { void m() { } }"],
+[1, "このコードはコンパイルできる？", "public で実装している。（オーバーライド）", 6, "ce", "interface I { void m(); }\nclass C implements I { public void m() { } }"],
+[0, "このコードはコンパイルできる？", "戻り値の型が違う（int と long）。（オーバーライド）", 6, "ce", "class A { int m() { return 0; } }\nclass B extends A { long m() { return 0; } }"],
+[1, "このコードはコンパイルできる？", "String は Object の子。戻り値は子にしてよい。（オーバーライド）", 6, "ce", "class A { Object m() { return null; } }\nclass B extends A { String m() { return \"\"; } }"],
+[0, "このコードはコンパイルできる？", "final メソッドは上書き禁止。（オーバーライド）", 6, "ce", "class A { final void m() { } }\nclass B extends A { void m() { } }"],
+[0, "このコードはコンパイルできる？", "static メソッドを static でないメソッドで上書きできない。（オーバーライド）", 6, "ce", "class A { static void m() { } }\nclass B extends A { void m() { } }"],
+[1, "このコードはコンパイルできる？", "親の m は private。上書きの関係にならないので、何を書いてもよい。（オーバーライド）", 6, "ce", "class A { private void m() { } }\nclass B extends A { public void m() { } }"],
+[0, "このコードはコンパイルできる？", "B は普通のクラスなのに m を書いていない。（abstract・final クラス）", 6, "ce", "abstract class A { abstract void m(); }\nclass B extends A { }"],
+[1, "このコードはコンパイルできる？", "B も abstract なので書かなくてよい。（abstract・final クラス）", 6, "ce", "abstract class A { abstract void m(); }\nabstract class B extends A { }"],
+[0, "このコードはコンパイルできる？", "abstract メソッドがあるのに、クラスが abstract ではない。（abstract・final クラス）", 6, "ce", "class A { abstract void m(); }"],
+[1, "このコードはコンパイルできる？", "abstract クラスは中身のある普通のメソッドも持てる。（abstract・final クラス）", 6, "ce", "abstract class A { void m() { } }"],
+[0, "このコードはコンパイルできる？", "final クラスは継承できない。（abstract・final クラス）", 6, "ce", "final class A { }\nclass B extends A { }"],
+[0, "このコードはコンパイルできる？", "final（子を作るな）と abstract（子が必要）は矛盾。（abstract・final クラス）", 6, "ce", "final abstract class A { }"],
+[1, "このコードはコンパイルできる？", "メソッドの final は上書き禁止なだけ。（abstract・final クラス）", 6, "ce", "abstract class A { final void m() { } }"],
+[0, "このコードはコンパイルできる？", "abstract クラスは new できない。（abstract・final クラス）", 6, "ce", "abstract class A { }\n// main の中\nA a = new A();"],
+[0, "このコードはコンパイルできる？", "B の見えない super() が A() を探すが、ない。（コンストラクタ）", 6, "ce", "class A { A(int n) { } }\nclass B extends A { }"],
+[1, "このコードはコンパイルできる？", "A(int) を呼んでいる。（コンストラクタ）", 6, "ce", "class A { A(int n) { } }\nclass B extends A { B() { super(1); } }"],
+[1, "このコードはコンパイルできる？", "A はコンストラクタを書いていない → 見えない A() がある。（コンストラクタ）", 6, "ce", "class A { }\nclass B extends A { B() { super(); } }"],
+[0, "このコードはコンパイルできる？", "super() は先頭でなければならない。（コンストラクタ）", 6, "ce", "class A { }\nclass B extends A {\n    B() { System.out.print(1); super(); }\n}"],
+[0, "このコードはコンパイルできる？", "super(…) と this(…) を両方は書けない。（コンストラクタ）", 6, "ce", "class A { A(int n) { } }\nclass B extends A {\n    B(int n) { super(n); this(); }\n    B() { super(0); }\n}"],
+[0, "このコードはコンパイルできる？", "コンストラクタ同士が呼び合って終わらない。（コンストラクタ）", 6, "ce", "class A {\n    A() { this(1); }\n    A(int n) { this(); }\n}"],
+[0, "このコードはコンパイルできる？", "I と J の default がぶつかる。C が自分で書く必要がある。（interface・sealed）", 6, "ce", "interface I { default void m() { } }\ninterface J { default void m() { } }\nclass C implements I, J { }"],
+[1, "このコードはコンパイルできる？", "自分で書いて、I の default を呼んでいる。（interface・sealed）", 6, "ce", "interface I { default void m() { } }\ninterface J { default void m() { } }\nclass C implements I, J {\n    public void m() { I.super.m(); }\n}"],
+[0, "このコードはコンパイルできる？", "super は extends の親（Object）。m はない。（interface・sealed）", 6, "ce", "interface I { default void m() { } }\ninterface J { default void m() { } }\nclass C implements I, J {\n    public void m() { super.m(); }\n}"],
+[0, "このコードはコンパイルできる？", "sealed の子に印（final・sealed・non-sealed）がない。（interface・sealed）", 6, "ce", "sealed class A permits B { }\nclass B extends A { }"],
+[1, "このコードはコンパイルできる？", "名前も印もそろっている。（interface・sealed）", 6, "ce", "sealed class A permits B { }\nnon-sealed class B extends A { }"],
+[0, "このコードはコンパイルできる？", "D は permits にない。（interface・sealed）", 6, "ce", "sealed class A permits B { }\nfinal class B extends A { }\nfinal class D extends A { }"],
+[0, "このコードはコンパイルできる？", "non-sealed は親が sealed のときだけ。（interface・sealed）", 6, "ce", "class A { }\nnon-sealed class B extends A { }"],
+[0, "このコードはコンパイルできる？", "interface のフィールドは見えない public static final。変更できない。（interface・sealed）", 6, "ce", "interface I { int X = 1; }\nclass C implements I {\n    void f() { X++; }\n}"],
+[0, "このコードはコンパイルできる？", "型 A に b() はない。（リモコンの型とキャスト）", 6, "ce", "class A { }\nclass B extends A { void b() { } }\n// main の中\nA a = new B();\na.b();"],
+[1, "このコードはコンパイルできる？", "B にキャストしてから呼んでいる。（リモコンの型とキャスト）", 6, "ce", "class A { }\nclass B extends A { void b() { } }\n// main の中\nA a = new B();\n((B) a).b();"],
+[0, "このコードはコンパイルできる？", ". がキャストより先。a.b() が先に評価される。（リモコンの型とキャスト）", 6, "ce", "class A { }\nclass B extends A { void b() { } }\n// main の中\nA a = new B();\n(B) a.b();"],
+[0, "このコードはコンパイルできる？", "親（A）は子（B）の箱に入らない。（リモコンの型とキャスト）", 6, "ce", "class A { }\nclass B extends A { }\n// main の中\nB b = new A();"],
+[1, "このコードはコンパイルできる？", "キャストすれば入れられる（中身が B なので実行も OK）。（リモコンの型とキャスト）", 6, "ce", "class A { }\nclass B extends A { }\n// main の中\nA a = new B();\nB b = (B) a;"],
+[0, "このコードはコンパイルできる？", "Integer と String は親子ではない。キャストできない。（リモコンの型とキャスト）", 6, "ce", "// main の中\nInteger i = 1;\nString s = (String) i;"],
+[0, "このコードはコンパイルできる？", "Exception はチェック例外。throws も catch もない。（例外）", 7, "ce", "// クラスの中\nvoid f() { throw new Exception(); }"],
+[1, "このコードはコンパイルできる？", "throws で宣言している。（例外）", 7, "ce", "// クラスの中\nvoid f() throws Exception { throw new Exception(); }"],
+[1, "このコードはコンパイルできる？", "RuntimeException は非チェック。何もいらない。（例外）", 7, "ce", "// クラスの中\nvoid f() { throw new RuntimeException(); }"],
+[0, "このコードはコンパイルできる？", "親の Exception が先。下の catch に届かない。（例外）", 7, "ce", "// main の中\ntry { }\ncatch (Exception e) { }\ncatch (RuntimeException e) { }"],
+[1, "このコードはコンパイルできる？", "子が先、親が後。（例外）", 7, "ce", "// main の中\ntry { }\ncatch (RuntimeException e) { }\ncatch (Exception e) { }"],
+[0, "このコードはコンパイルできる？", "try の中で IOException が起きることはない。届かない catch。（例外）", 7, "ce", "// main の中\ntry { }\ncatch (java.io.IOException e) { }"],
+[0, "このコードはコンパイルできる？", "catch も finally もない。（例外）", 7, "ce", "// main の中\ntry { }"],
+[1, "このコードはコンパイルできる？", "finally だけでもよい。（例外）", 7, "ce", "// main の中\ntry { } finally { }"],
+[0, "このコードはコンパイルできる？", "int の switch 式に default がない。（switch）", 3, "ce", "// main の中\nint n = 1;\nString s = switch (n) { case 1 -> \"a\"; };"],
+[1, "このコードはコンパイルできる？", "default がある。（switch）", 3, "ce", "// main の中\nint n = 1;\nString s = switch (n) {\n    case 1 -> \"a\";\n    default -> \"b\";\n};"],
+[1, "このコードはコンパイルできる？", "コロンの switch 式は yield で返す。（switch）", 3, "ce", "// main の中\nint n = 1;\nString s = switch (n) {\n    case 1: yield \"a\";\n    default: yield \"b\";\n};"],
+[0, "このコードはコンパイルできる？", "-> と : が混ざっている。（switch）", 3, "ce", "// main の中\nint n = 1;\nswitch (n) {\n    case 1 -> System.out.print(1);\n    case 2: break;\n}"],
+[0, "このコードはコンパイルできる？", "long は switch に使えない（int・char・String・enum など）。（switch）", 3, "ce", "// main の中\nlong n = 1;\nswitch (n) { default: }"],
+[0, "このコードはコンパイルできる？", "case 1 が重複している。（switch）", 3, "ce", "// main の中\nint n = 1;\nswitch (n) { case 1: case 1: }"],
+[1, "このコードはコンパイルできる？", "String の switch は OK。（switch）", 3, "ce", "// main の中\nString s = \"a\";\nswitch (s) { case \"a\": break; }"],
+[0, "このコードはコンパイルできる？", "new で長さがない。（配列）", 4, "ce", "// main の中\nint[] a = new int[];"],
+[1, "このコードはコンパイルできる？", "[] を変数名の後ろに書くのも OK。（配列）", 4, "ce", "// main の中\nint a[] = {1, 2};"],
+[0, "このコードはコンパイルできる？", "宣言側に長さは書けない。（配列）", 4, "ce", "// main の中\nint[2] a;"],
+[0, "このコードはコンパイルできる？", "最初の [ ] の長さは省略できない。（配列）", 4, "ce", "// main の中\nint[][] a = new int[][3];"],
+[1, "このコードはコンパイルできる？", "後ろの [ ] は省略できる。（配列）", 4, "ce", "// main の中\nint[][] a = new int[2][];"],
+[0, "このコードはコンパイルできる？", "2次元なのに { } が1重。（配列）", 4, "ce", "// main の中\nint[][] a = {1, 2};"],
+[0, "このコードはコンパイルできる？", "String[][] から取り出すのは String[]。（配列）", 4, "ce", "// main の中\nfor (String s : new String[][]{{\"a\"}}) { }"],
+[0, "このコードはコンパイルできる？", "数字から始まる名前は使えない。（名前・record・アクセス）", 5, "ce", "// クラスの中\nint 2nd = 1;"],
+[1, "このコードはコンパイルできる？", "$ と _ は使える。（名前・record・アクセス）", 5, "ce", "// クラスの中\nint $a = 1, _b = 2;"],
+[0, "このコードはコンパイルできる？", "- は使えない。（名前・record・アクセス）", 5, "ce", "// クラスの中\nint my-name = 1;"],
+[0, "このコードはコンパイルできる？", "record のフィールドは private final。（名前・record・アクセス）", 5, "ce", "record P(int x) { }\n// main の中\nP p = new P(1);\np.x = 2;"],
+[1, "このコードはコンパイルできる？", "読み出しは x()。（名前・record・アクセス）", 5, "ce", "record P(int x) { }\n// main の中\nP p = new P(1);\nint v = p.x();"],
+[0, "このコードはコンパイルできる？", "getX() はない。（名前・record・アクセス）", 5, "ce", "record P(int x) { }\n// main の中\nP p = new P(1);\nint v = p.getX();"],
+[0, "このコードはコンパイルできる？", "全部受け取るコンストラクタしかない。（名前・record・アクセス）", 5, "ce", "record P(int x) { }\n// main の中\nP p = new P();"],
+[0, "このコードはコンパイルできる？", "private は A の外から使えない。（名前・record・アクセス）", 5, "ce", "class A { private void m() { } }\n// main の中\nnew A().m();"],
+[1, "このコードはコンパイルできる？", "結果を受け取らないだけ。エラーではない（s は変わらない）。（名前・record・アクセス）", 5, "ce", "// main の中\nString s = \"a\";\ns.replace('a', 'b');"]
 ];
 
 /* なりきりCPU：コードを1行ずつ、自分がコンピュータになって動かす
@@ -13358,7 +13473,7 @@ function tracesHTML(){
 /* ---- ○×スプリント ---- */
 const oxKey = i => OX[i][1];
 function mix(a){ return a.map(v => [v, Math.random()]).sort((x, y) => x[1] - y[1]).map(x => x[0]); }
-const oxIn = (o, ch) => !ch || (ch === 99 ? o[4] === 'nb' : o[3] === ch);
+const oxIn = (o, ch) => o[4] === 'ce' ? ch === 98 : (!ch || (ch === 99 ? o[4] === 'nb' : o[3] === ch));
 function buildDeck(ch){
   const pool = OX.map((_, i) => i).filter(i => oxIn(OX[i], ch));
   const missed = new Set(funState().oxMiss || []);
@@ -13435,7 +13550,7 @@ function sprintSetupHTML(){
   const cnt = OX.filter(o => oxIn(o, s.ch)).length;
   return '<div class="stack"><div class="row" style="gap:10px"><button class="qclose" data-go="fun" aria-label="もどる">' + I.x + '</button><h1 style="font-size:1.3rem">○×スプリント</h1></div>' +
     '<section class="card"><h3 class="h3s">遊び方</h3><div class="kind">' + Object.keys(SPMODE).map(m => '<button data-spmode="' + m + '" aria-pressed="' + (s.mode === m) + '"><span class="flame" style="background:var(--find-soft);color:var(--find)">' + (m === 'sd' ? I.flame.replace('var(--xp)', 'currentColor') : I.clock) + '</span><span><b>' + SPMODE[m].label + '</b><small>' + SPMODE[m].sub + '</small></span><span class="kbest">ベスト ' + spBest(m, s.ch) + '</span></button>').join('') + '</div></section>' +
-    '<section class="card"><h3 class="h3s">出題する分野 <span class="small muted">（' + cnt + '問）</span></h3><div class="chips"><button class="chip" data-spch="0" aria-pressed="' + (!s.ch) + '">おまかせ</button>' + '<button class="chip" data-spch="99" aria-pressed="' + (s.ch === 99) + '">暗記ノートから</button>' + Object.keys(CH).map(n => '<button class="chip" data-spch="' + n + '" aria-pressed="' + (s.ch === +n) + '">' + n + ' ' + esc(CH[n]) + '</button>').join('') + '</div></section>' +
+    '<section class="card"><h3 class="h3s">出題する分野 <span class="small muted">（' + cnt + '問）</span></h3><div class="chips"><button class="chip" data-spch="0" aria-pressed="' + (!s.ch) + '">おまかせ</button>' + '<button class="chip" data-spch="99" aria-pressed="' + (s.ch === 99) + '">暗記ノートから</button>' + '<button class="chip" data-spch="98" aria-pressed="' + (s.ch === 98) + '">コンパイルエラー判定</button>' + Object.keys(CH).map(n => '<button class="chip" data-spch="' + n + '" aria-pressed="' + (s.ch === +n) + '">' + n + ' ' + esc(CH[n]) + '</button>').join('') + '</div></section>' +
     (log.length ? '<section class="card"><h3 class="h3s">最近の記録 <span class="small muted">（' + esc(SPMODE[s.mode].label) + (s.ch === 99 ? '・暗記ノート' : s.ch ? '・第' + s.ch + '章' : '') + '）</span></h3><div class="splog">' + log.map(x => '<div><i style="height:' + Math.max(4, x.s / mx * 100) + '%"></i><span>' + x.s + '</span></div>').join('') + '</div></section>' : '') +
     '<div class="row" style="justify-content:space-between"><span class="small muted">効果音</span><button class="toggle" data-spsound aria-pressed="' + soundOn + '"><span>' + (soundOn ? 'オン' : 'オフ') + '</span></button></div>' +
     '<button class="btn cta wide spstart" data-spgo>スタート</button></div>';
@@ -13450,7 +13565,7 @@ function sprintHTML(){
     const rank = SP.mode === 'rev' ? '' : '<div class="rankline"><span class="rank r' + R.k + '">' + esc(R.name) + '</span>' + (R.next !== undefined ? '<span class="small muted">次のランクまで あと ' + (R.next - SP.score) + '点</span>' : '<span class="small muted">最高ランク！</span>') + '</div>';
     return '<div class="stack"><section class="card big"><div class="num">' + SP.score + '<span style="font-size:1.1rem;color:var(--muted)"> 点</span></div><h1>' + esc(head) + '</h1><p class="muted" style="margin:4px 0 0">' + esc(msg) + '</p>' + rank + '</section>' +
       '<section class="done-list">' + doneItem(I.check, 'var(--ok-soft)', 'var(--ok)', '正解', SP.right + '問（' + acc + '%）') + doneItem(I.flame, 'var(--xp-soft)', 'var(--xp)', '最大コンボ', SP.maxc) + (SP.bonus ? doneItem(I.clock, 'var(--find-soft)', 'var(--find)', 'コンボで延長した時間', '+' + SP.bonus + '秒') : '') + (SP.mode !== 'rev' ? doneItem(I.star, 'var(--xp-soft)', 'var(--xp)', 'この遊び方のベスト', Math.max(SP.was || 0, SP.score) + '点') : '') + doneItem(I.star, 'var(--xp-soft)', 'var(--xp)', 'もらった経験値', '+' + SP.gain) + '</section>' +
-      (SP.miss.length ? '<section class="card"><h3 class="h3s">今回の発見（次回は少し多めに出ます）</h3><div class="oxmiss">' + SP.miss.map(i => '<div><span class="oxmark ' + (OX[i][0] ? 'o' : 'x') + '" aria-label="答え ' + (OX[i][0] ? '○' : '×') + '">' + (OX[i][0] ? MARK.o(16) : MARK.x(16)) + '</span><div><b>' + esc(OX[i][1]) + '</b><span>' + esc(OX[i][2]) + '</span></div></div>').join('') + '</div></section>' +
+      (SP.miss.length ? '<section class="card"><h3 class="h3s">今回の発見（次回は少し多めに出ます）</h3><div class="oxmiss">' + SP.miss.map(i => '<div><span class="oxmark ' + (OX[i][0] ? 'o' : 'x') + '" aria-label="答え ' + (OX[i][0] ? '○' : '×') + '">' + (OX[i][0] ? MARK.o(16) : MARK.x(16)) + '</span><div><b>' + esc(OX[i][1]) + '</b>' + (OX[i][5] ? '<pre class="spcode sm">' + esc(OX[i][5]) + '</pre>' : '') + '<span>' + esc(OX[i][2]) + '</span></div></div>').join('') + '</div></section>' +
         '<button class="btn wide" data-sprev>まちがえた ' + SP.miss.length + '問だけ、もう一度</button>' : '') +
       '<button class="btn cta wide" data-spgo>もう1回（' + esc(SP.mode === 'rev' ? SPMODE[ui.sp.mode].label : SPMODE[SP.mode].label) + '）</button><button class="btn ghost wide" data-spsetup>遊び方・分野を変える</button><button class="btn ghost wide" data-go="fun">あそぶ にもどる</button></div>';
   }
@@ -13466,14 +13581,14 @@ function sprintHTML(){
 function paintSprint(flash, keep){
   const card = document.getElementById('spcard'); if (!card) return;
   const idx = keep && SP.prev ? SP.prev.idx : SP.deck[SP.k % SP.deck.length];
-  card.innerHTML = '<span class="chtag">第' + OX[idx][3] + '章</span><span>' + esc(OX[idx][1]) + '</span>';
+  card.innerHTML = '<span class="chtag">第' + OX[idx][3] + '章</span><span>' + esc(OX[idx][1]) + '</span>' + (OX[idx][5] ? '<pre class="spcode">' + esc(OX[idx][5]) + '</pre><span class="small muted">○ コンパイルできる　× エラー</span>' : '');
   card.classList.remove('good', 'bad'); void card.offsetWidth;
   if (flash !== undefined) card.classList.add(flash ? 'good' : 'bad');
   document.getElementById('spsc').textContent = SP.score;
   const cnt = document.getElementById('spcount'); if (cnt) cnt.textContent = SP.mode === 'rev' ? Math.min(SP.k + 1, SP.deck.length) + ' / ' + SP.deck.length : SP.right + '問 連続';
   const c = document.getElementById('spcombo'); c.textContent = SP.combo >= 2 ? SP.combo + ' コンボ！' : ''; c.classList.toggle('hot', SP.combo >= 5);
   const pv = document.getElementById('spprev');
-  if (SP.prev) { const p = OX[SP.prev.idx]; pv.className = 'spprev ' + (SP.prev.ok ? 'ok' : 'ng'); pv.innerHTML = '<b>' + (SP.prev.ok ? 'せいかい' : 'おしい') + '　答えは ' + (p[0] ? '○' : '×') + '</b>' + esc(p[2]); }
+  if (SP.prev) { const p = OX[SP.prev.idx]; pv.className = 'spprev ' + (SP.prev.ok ? 'ok' : 'ng'); pv.innerHTML = '<b>' + (SP.prev.ok ? 'せいかい' : 'おしい') + '　答えは ' + (p[0] ? '○' : '×') + (p[4] === 'ce' ? (p[0] ? '（コンパイルできる）' : '（コンパイルエラー）') : '') + '</b>' + esc(p[2]); }
 }
 
 /* ---- なりきりCPU ---- */
