@@ -9071,6 +9071,1021 @@ const TRAPS = [
   ],
   "fixed": false,
   "trap": true
+ },
+{
+  "id": "m-01",
+  "ch": 7,
+  "lv": 2,
+  "tag": "try-with-resources の順番",
+  "q": "次のプログラムをコンパイル・実行したときの結果として、正しいものを選びなさい。",
+  "code": "class Res implements AutoCloseable {\n    private String n;\n    Res(String n) { this.n = n; }\n    public void close() { System.out.print(n); }\n}\npublic class Main {\n    public static void main(String[] args) {\n        try (Res a = new Res(\"1\"); Res b = new Res(\"2\")) {\n            System.out.print(\"T\");\n        } finally {\n            System.out.print(\"F\");\n        }\n    }\n}",
+  "opts": [
+   "T21F",
+   "T12F",
+   "12TF",
+   "TF21",
+   "21TF"
+  ],
+  "ans": [
+   0
+  ],
+  "hint": "{ } の中 → 自動の close（後に開いた方から） → finally。",
+  "one": "開くのは 1 → 2 の順。{ } の中で **T**、終わったら **後に開いた方から** close して **2 → 1**、最後に finally の **F**。結果は **T21F**。",
+  "flow": [
+   "1 → 2 の順に開く（コンストラクタに表示はない）",
+   "{ } の中を実行 → T",
+   "自動で close：後に開いた b → a の順 → 2, 1",
+   "最後に finally → F"
+  ],
+  "notes": [
+   "正解。{ } → 逆順の close → finally。",
+   "**引っかけ：** 開いた順に閉じると考えた答え。閉じるのは逆順。",
+   "**引っかけ：** close は { } の中が終わってから。",
+   "**引っかけ：** close は finally より **前**。",
+   "**引っかけ：** close は { } の中より後。"
+  ],
+  "tip": "try-with-resources：開く → { } → 逆順に close → catch → finally。",
+  "L": [
+   7,
+   8,
+   3,
+   10
+  ],
+  "fixed": false,
+  "trap": true
+ },
+ {
+  "id": "m-02",
+  "ch": 7,
+  "lv": 3,
+  "tag": "例外が起きたときの順番",
+  "q": "次のプログラムをコンパイル・実行したときの結果として、正しいものを選びなさい。",
+  "code": "class Res implements AutoCloseable {\n    public void close() { System.out.print(\"C\"); }\n}\npublic class Main {\n    public static void main(String[] args) {\n        try (Res r = new Res()) {\n            System.out.print(\"T\");\n            throw new RuntimeException();\n        } catch (RuntimeException e) {\n            System.out.print(\"E\");\n        } finally {\n            System.out.print(\"F\");\n        }\n    }\n}",
+  "opts": [
+   "TCEF",
+   "TECF",
+   "TEF",
+   "TEFC",
+   "CTEF"
+  ],
+  "ans": [
+   0
+  ],
+  "hint": "例外が起きても、close は catch より先。",
+  "one": "T を表示して例外。**catch に移る前に、自動の close（C）** が動きます。そのあと catch の **E**、最後に finally の **F**。",
+  "flow": [
+   "{ } の中で T、そのあと例外",
+   "catch に行く前に close → C",
+   "catch → E",
+   "finally → F"
+  ],
+  "notes": [
+   "正解。close は catch より先。",
+   "**引っかけ：** catch のあとに close すると考えた答え。",
+   "**引っかけ：** close を忘れている。try-with-resources では必ず閉じる。",
+   "**引っかけ：** close は finally より前、しかも catch より前。",
+   "**引っかけ：** close は { } の中が終わってから。"
+  ],
+  "tip": "順番は「開く → { } → close → catch → finally」。例外が起きても変わらない。",
+  "L": [
+   6,
+   1,
+   9,
+   11
+  ],
+  "fixed": false,
+  "trap": true
+ },
+ {
+  "id": "m-03",
+  "ch": 7,
+  "lv": 2,
+  "tag": "catch の順番",
+  "q": "次のプログラムをコンパイル・実行したときの結果として、正しいものを選びなさい。",
+  "code": "public class Main {\n    public static void main(String[] args) {\n        try {\n            int[] a = new int[2];\n            a[2] = 1;\n        } catch (Exception e) {\n            System.out.println(\"E\");\n        } catch (ArrayIndexOutOfBoundsException e) {\n            System.out.println(\"A\");\n        }\n    }\n}",
+  "opts": [
+   "E と表示される",
+   "A と表示される",
+   "E と A が表示される",
+   "コンパイルエラー"
+  ],
+  "ans": [
+   3
+  ],
+  "hint": "catch は上から順。親の Exception が先にあると、子の catch に届くことはある？",
+  "one": "Exception（親）を先に書くと、子の ArrayIndexOutOfBoundsException は **すべて上で捕まる**。下の catch に絶対に届かないので **コンパイルエラー**。",
+  "flow": [
+   "1つ目の catch は Exception（親）",
+   "2つ目は子の例外 → 上で全部捕まるので届かない",
+   "届かない catch → コンパイルエラー"
+  ],
+  "notes": [
+   "**引っかけ：** 動きを追った答え。その前にコンパイルで止まる。",
+   "**引っかけ：** 例外の名前に合わせた答え。",
+   "**引っかけ：** 合う catch は1つだけ。",
+   "正解。catch は子が先、親が後。"
+  ],
+  "tip": "catch は「子 → 親」の順。逆に書くとコンパイルエラー。",
+  "L": [
+   5,
+   7,
+   7
+  ],
+  "fixed": false,
+  "trap": true
+ },
+ {
+  "id": "m-04",
+  "ch": 7,
+  "lv": 2,
+  "tag": "チェック例外と throws",
+  "q": "次のメソッドのうち、コンパイルエラーになるものを選びなさい。（2つ選択）",
+  "code": "import java.io.IOException;\npublic class Main {\n    // ここに選択肢のメソッドを入れる\n}",
+  "opts": [
+   "void a() { throw new IOException(); }",
+   "void b() { throw new RuntimeException(); }",
+   "void c() throws IOException { throw new IOException(); }",
+   "void d() { throw new Exception(); }",
+   "void e() throws Exception { throw new IOException(); }"
+  ],
+  "ans": [
+   0,
+   3
+  ],
+  "hint": "チェック例外（Exception・IOException）は、throws か catch が必要。RuntimeException の仲間はいらない。",
+  "one": "IOException と Exception は **チェック例外**。throws も catch もないとエラー。RuntimeException は非チェックなので何もいらない。throws Exception の中で IOException（子）を投げるのは OK。",
+  "flowTitle": "見る順番",
+  "flow": [
+   "投げている例外はチェック例外？",
+   "チェック例外なら throws か catch があるか確認"
+  ],
+  "notes": [
+   "IOException はチェック例外なのに throws がない → エラー。",
+   "RuntimeException は非チェック → throws なしで OK。",
+   "throws IOException で宣言している → OK。",
+   "Exception はチェック例外 → throws がないのでエラー。",
+   "throws Exception の枠の中に IOException（子）は入る → OK。"
+  ],
+  "tip": "throws は「この範囲まで投げるかも」という枠。枠の中（同じか子）なら OK。",
+  "L": [
+   2,
+   2
+  ],
+  "fixed": false,
+  "trap": true
+ },
+ {
+  "id": "m-05",
+  "ch": 3,
+  "lv": 2,
+  "tag": "矢印の switch は落ちない",
+  "q": "次のプログラムをコンパイル・実行したときの結果として、正しいものを選びなさい。",
+  "code": "public class Main {\n    public static void main(String[] args) {\n        int n = 0;\n        String s = \"B\";\n        switch (s) {\n            case \"A\" -> n += 1;\n            case \"B\", \"C\" -> n += 10;\n            default -> n += 100;\n        }\n        System.out.println(n);\n    }\n}",
+  "opts": [
+   "10",
+   "110",
+   "111",
+   "100",
+   "コンパイルエラー"
+  ],
+  "ans": [
+   0
+  ],
+  "hint": "-> の switch は、合った case の1行だけ。",
+  "one": "\"B\" は `case \"B\", \"C\"` に合う。**矢印なので、その1行だけ** 実行して終わり。n は **10**。",
+  "flow": [
+   "s は \"B\"",
+   "case \"B\", \"C\" に合う（B か C のとき）",
+   "矢印なので下には落ちない → n は 10"
+  ],
+  "notes": [
+   "正解。矢印は落ちない。",
+   "**引っかけ：** コロンの switch のように下に落ちると考えた答え。",
+   "**引っかけ：** 上の case も実行すると考えた答え。",
+   "**引っかけ：** default だけ実行すると考えた答え。",
+   "**引っかけ：** カンマで並べる書き方は正しい。"
+  ],
+  "tip": "「->」は1行だけ、「:」は break まで下へ落ちる。",
+  "L": [
+   3,
+   6,
+   6
+  ],
+  "fixed": false,
+  "trap": true
+ },
+ {
+  "id": "m-06",
+  "ch": 3,
+  "lv": 3,
+  "tag": "switch 式のルール",
+  "q": "int 型の変数 n について、次のうち正しくコンパイルできる switch 式を選びなさい。（2つ選択）",
+  "code": "int n = 2;\nString s = /* ここに選択肢 */;",
+  "opts": [
+   "switch (n) { case 1 -> \"A\"; default -> \"Z\"; }",
+   "switch (n) { case 1 -> \"A\"; case 2 -> \"B\"; }",
+   "switch (n) { case 1: yield \"A\"; default: yield \"Z\"; }",
+   "switch (n) { case 1 -> \"A\"; default: yield \"Z\"; }",
+   "switch (n) { case 1 -> \"A\"; break; default -> \"Z\"; }"
+  ],
+  "ans": [
+   0,
+   2
+  ],
+  "hint": "値を返す switch：矢印かコロン（yield）のどちらかだけ、default 必須、break は使わない。",
+  "one": "int の switch 式は **default が必須**。**矢印とコロンを混ぜない**、**break は使わない**。コロンで値を返すときは **yield**。",
+  "flowTitle": "見る順番",
+  "flow": [
+   "default はある？",
+   "矢印とコロンが混ざっていない？ break はない？"
+  ],
+  "notes": [
+   "矢印だけ、default あり → OK。",
+   "**引っかけ：** default がない。int はすべての値を書ききれないのでエラー。",
+   "コロンだけで yield、default あり → OK。",
+   "**引っかけ：** 矢印とコロン（yield）が混ざっている。",
+   "**引っかけ：** switch 式の中で break は使えない。"
+  ],
+  "tip": "switch 式 ＝ 値を返す switch。default・統一・yield・break なし。",
+  "L": [
+   1,
+   1
+  ],
+  "fixed": false,
+  "trap": true
+ },
+ {
+  "id": "m-07",
+  "ch": 3,
+  "lv": 2,
+  "tag": "switch(null)",
+  "q": "次のプログラムをコンパイル・実行したときの結果として、正しいものを選びなさい。",
+  "code": "public class Main {\n    static String code;\n    public static void main(String[] args) {\n        switch (code) {\n            case \"X\": System.out.print(\"x\");\n            default:  System.out.print(\"d\");\n        }\n    }\n}",
+  "opts": [
+   "d と表示される",
+   "xd と表示される",
+   "何も表示されない",
+   "実行時に例外がスローされる",
+   "コンパイルエラー"
+  ],
+  "ans": [
+   3
+  ],
+  "hint": "code に値は入っている？ String のフィールドの初期値は？",
+  "one": "static な String のフィールドは、何も入れないと **null**。`switch (null)` は **NullPointerException**。",
+  "flow": [
+   "code は String のフィールド、値を入れていない → null",
+   "switch(null) → NullPointerException"
+  ],
+  "notes": [
+   "**引っかけ：** null は default に行かない。switch の時点で事故。",
+   "**引っかけ：** case \"X\" には合わない。そもそも比べる前に事故。",
+   "**引っかけ：** 何も起きないのではなく、例外。",
+   "正解。null の switch は NPE。",
+   "**引っかけ：** 書き方は正しいのでコンパイルは通る。"
+  ],
+  "tip": "辿る前に「中身は null じゃない？」を見張る。",
+  "L": [
+   1,
+   3
+  ],
+  "fixed": false,
+  "trap": true
+ },
+ {
+  "id": "m-08",
+  "ch": 2,
+  "lv": 2,
+  "tag": "+ と . の null",
+  "q": "次のプログラムをコンパイル・実行したときの結果として、正しいものを選びなさい。",
+  "code": "public class Main {\n    public static void main(String[] args) {\n        String[] s = new String[2];\n        System.out.print(s[0] + \"!\");\n        System.out.print(s[1].length());\n    }\n}",
+  "opts": [
+   "null! と表示されたあと、例外がスローされる",
+   "null!0 と表示される",
+   "!0 と表示される",
+   "コンパイルエラー",
+   "最初の行で例外がスローされる"
+  ],
+  "ans": [
+   0
+  ],
+  "hint": "new String[2] の中身は？ + でつなぐのと、. でメソッドを呼ぶのとの違いは？",
+  "one": "new String[2] の中身は **null, null**。`null + \"!\"` は \"null!\" と表示できる。`null.length()` は **NullPointerException**。",
+  "flow": [
+   "new String[2] → 中身は null, null",
+   "+ でつなぐと null は \"null\" という文字 → null!",
+   "null の . でメソッド → NullPointerException"
+  ],
+  "notes": [
+   "正解。+ は OK、. は事故。",
+   "**引っかけ：** null は空文字 \"\" ではない。length() は呼べない。",
+   "**引っかけ：** null は \"null\" と表示される。",
+   "**引っかけ：** 書き方は正しい。事故は実行時。",
+   "**引っかけ：** + でつなぐのは事故にならない。"
+  ],
+  "tip": "null のすぐ後ろが「.」なら事故。「+」なら \"null\"。",
+  "L": [
+   2,
+   3,
+   4
+  ],
+  "fixed": false,
+  "trap": true
+ },
+ {
+  "id": "m-09",
+  "ch": 2,
+  "lv": 2,
+  "tag": "自作クラスの equals",
+  "q": "次のプログラムをコンパイル・実行したときの結果として、正しいものを選びなさい。",
+  "code": "class Box {\n    int v;\n    Box(int v) { this.v = v; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        String a = \"hi\", b = new String(\"hi\");\n        Box x = new Box(1), y = new Box(1);\n        System.out.print(a.equals(b) + \" \");\n        System.out.print(x.equals(y));\n    }\n}",
+  "opts": [
+   "true false",
+   "true true",
+   "false false",
+   "false true"
+  ],
+  "ans": [
+   0
+  ],
+  "hint": "Box は equals を書いている？ 書いていなければ、親の Object の equals（== と同じ）が使われる。",
+  "one": "String は equals を上書きしているので **中身** を比べて true。Box は書いていないので **Object の equals（== と同じ）**。別の実物なので false。",
+  "flow": [
+   "String の equals は中身を比べる → true",
+   "Box に equals はない → 親の Object へ",
+   "Object の equals は == と同じ → 別の実物 → false"
+  ],
+  "notes": [
+   "正解。",
+   "**引っかけ：** Box も中身（1）を比べると考えた答え。",
+   "**引っかけ：** String の equals は中身を比べる。",
+   "**引っかけ：** 逆になっている。"
+  ],
+  "tip": "equals が中身を比べるのは、そのクラスが equals を上書きしているときだけ。",
+  "L": [
+   8,
+   0,
+   9
+  ],
+  "fixed": false,
+  "trap": true
+ },
+ {
+  "id": "m-10",
+  "ch": 1,
+  "lv": 2,
+  "tag": "args とダブルクォーテーション",
+  "q": "次のプログラムを「java Main \"x y\" z」で実行したときの結果として、正しいものを選びなさい。",
+  "code": "public class Main {\n    public static void main(String[] args) {\n        System.out.print(args.length + \":\");\n        for (String s : args) System.out.print(\"[\" + s + \"]\");\n    }\n}",
+  "opts": [
+   "2:[x y][z]",
+   "3:[x][y][z]",
+   "4:[Main][x y][z]",
+   "2:[\"x y\"][z]"
+  ],
+  "ans": [
+   0
+  ],
+  "hint": "\" \" で囲むと、スペースがあっても1つ。クラス名は args に入らない。",
+  "one": "args は **\"x y\"** と **\"z\"** の2つ。クラス名 Main は入らない。\" \" 自体も中身に入らない。",
+  "flow": [
+   "クラス名の後ろから args",
+   "\" \" で囲んだ x y は1つ → args は2つ",
+   "[x y][z] と表示"
+  ],
+  "notes": [
+   "正解。",
+   "**引っかけ：** \" \" で囲んだ部分は分かれない。",
+   "**引っかけ：** クラス名は args に入らない。",
+   "**引っかけ：** \" \" 自体は中身に入らない。"
+  ],
+  "tip": "java クラス名 の後ろがスペース区切りで args[0]、args[1]…。\" \" で囲むと1つ。",
+  "L": [
+   2,
+   2,
+   3
+  ],
+  "fixed": false,
+  "trap": true
+ },
+ {
+  "id": "m-11",
+  "ch": 6,
+  "lv": 3,
+  "tag": "private は上書きされない",
+  "q": "次のプログラムをコンパイル・実行したときの結果として、正しいものを選びなさい。",
+  "code": "class P {\n    private String name() { return \"P\"; }\n    public String call() { return name(); }\n}\nclass K extends P {\n    private String name() { return \"K\"; }\n    public String call2() { return name(); }\n}\npublic class Main {\n    public static void main(String[] args) {\n        K k = new K();\n        System.out.println(k.call() + k.call2());\n    }\n}",
+  "opts": [
+   "PK",
+   "KK",
+   "PP",
+   "KP",
+   "コンパイルエラー"
+  ],
+  "ans": [
+   0
+  ],
+  "hint": "call() はどのクラスに書いてある？ その中から見える name() は？",
+  "one": "call() は P に書いてある。P の中から見える name() は **P の private name()** だけ（private は上書きされない）→ \"P\"。call2() は K の中なので K の name() → \"K\"。",
+  "flow": [
+   "call() は P に書いてある",
+   "P の中から見える name() は P のものだけ → \"P\"",
+   "call2() は K の中 → K の name() → \"K\""
+  ],
+  "notes": [
+   "正解。",
+   "**引っかけ：** private が上書きされると考えた答え。",
+   "**引っかけ：** call2() は K の中なので K の name。",
+   "**引っかけ：** 逆。",
+   "**引っかけ：** 親と子に同じ名前の private があってもエラーではない。"
+  ],
+  "tip": "private メソッドは上書きされない。書いてあるクラスのものが動く。",
+  "L": [
+   2,
+   2,
+   6
+  ],
+  "fixed": false,
+  "trap": true
+ },
+ {
+  "id": "m-12",
+  "ch": 6,
+  "lv": 2,
+  "tag": "フィールドは型、メソッドは中身",
+  "q": "次のプログラムをコンパイル・実行したときの結果として、正しいものを選びなさい。",
+  "code": "class P {\n    String v = \"p\";\n    String get() { return v; }\n}\nclass K extends P {\n    String v = \"k\";\n    String get() { return v; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        P x = new K();\n        System.out.println(x.v + x.get());\n    }\n}",
+  "opts": [
+   "pk",
+   "kk",
+   "pp",
+   "kp"
+  ],
+  "ans": [
+   0
+  ],
+  "hint": "x.v はフィールド、x.get() はメソッド。",
+  "one": "フィールドは **リモコンの型（P）** で決まる → \"p\"。メソッドは **中身（K）** で決まる → K の get() → K の v → \"k\"。",
+  "flow": [
+   "リモコンの型は P、中身は K",
+   "x.v はフィールド → 型 P の v → \"p\"",
+   "x.get() はメソッド → 中身 K の get → \"k\""
+  ],
+  "notes": [
+   "正解。",
+   "**引っかけ：** フィールドも中身で決まると考えた答え。",
+   "**引っかけ：** メソッドは上書きされる。",
+   "**引っかけ：** 逆。"
+  ],
+  "tip": "フィールドはリモコンの型、メソッドは中身。",
+  "L": [
+   10,
+   11,
+   4
+  ],
+  "fixed": false,
+  "trap": true
+ },
+ {
+  "id": "m-13",
+  "ch": 6,
+  "lv": 2,
+  "tag": "interface の実装は public",
+  "q": "次のコードの空欄に入れると、コンパイルが成功するものを選びなさい。（2つ選択）",
+  "code": "interface Runner { void run(); }\nclass Cat implements Runner {\n    // 空欄\n}",
+  "opts": [
+   "public void run() { }",
+   "void run() { }",
+   "protected void run() { }",
+   "public final void run() { }",
+   "private void run() { }"
+  ],
+  "ans": [
+   0,
+   3
+  ],
+  "hint": "interface のメソッドは、見えなくても public。上書きは同じか広く。",
+  "one": "interface の run() は **public**。実装する側も **public** でないと狭くなってエラー。final を付けるのは「これ以上上書き禁止」という意味なので問題ない。",
+  "flowTitle": "見る順番",
+  "flow": [
+   "interface の run() は見えない public",
+   "実装する側に public があるか"
+  ],
+  "notes": [
+   "public → OK。",
+   "**引っかけ：** 何も付けないと「なし」で、public より狭い。",
+   "**引っかけ：** protected も public より狭い。",
+   "public があるので OK。final は上書き禁止の意味なだけ。",
+   "**引っかけ：** private は一番狭い。"
+  ],
+  "tip": "interface を実装するメソッドは必ず public。",
+  "L": [
+   0,
+   2
+  ],
+  "fixed": false,
+  "trap": true
+ },
+ {
+  "id": "m-14",
+  "ch": 6,
+  "lv": 3,
+  "tag": "default がぶつかったとき",
+  "q": "次のプログラムをコンパイル・実行したときの結果として、正しいものを選びなさい。",
+  "code": "interface X { default String hi() { return \"X\"; } }\ninterface Y { default String hi() { return \"Y\"; } }\nclass Z implements X, Y {\n    public String hi() { return Y.super.hi() + \"Z\"; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(new Z().hi());\n    }\n}",
+  "opts": [
+   "YZ",
+   "XZ",
+   "XYZ",
+   "Z",
+   "コンパイルエラー"
+  ],
+  "ans": [
+   0
+  ],
+  "hint": "Y.super.hi() は「Y の default の hi」。",
+  "one": "X と Y の default がぶつかるので、Z が自分で hi() を書いている（OK）。`Y.super.hi()` で Y の hi → \"Y\"、それに \"Z\" をつなげて **YZ**。",
+  "flow": [
+   "X と Y の両方に default の hi → Z が自分で書く必要",
+   "Z が public な hi() を書いている → OK",
+   "Y.super.hi() → Y の hi → \"Y\"、＋\"Z\""
+  ],
+  "notes": [
+   "正解。",
+   "**引っかけ：** 呼んでいるのは Y.super。",
+   "**引っかけ：** X の hi は呼んでいない。",
+   "**引っかけ：** Y.super.hi() の結果もつながる。",
+   "**引っかけ：** 自分で hi() を書いているのでエラーにならない。super.hi() と書いた場合はエラー。"
+  ],
+  "tip": "interface の default を呼ぶときは「名前.super.メソッド()」。",
+  "L": [
+   2,
+   3,
+   3
+  ],
+  "fixed": false,
+  "trap": true
+ },
+ {
+  "id": "m-15",
+  "ch": 6,
+  "lv": 2,
+  "tag": "中身なしのメソッドの書き忘れ",
+  "q": "次のプログラムをコンパイルしたときの結果として、正しいものを選びなさい。",
+  "code": "interface Animal { void eat(); }\ninterface Pet extends Animal { void play(); }\nabstract class Base implements Pet {\n    public void play() { System.out.print(\"play\"); }\n}\nclass Dog extends Base {\n    public void play() { System.out.print(\"run\"); }\n}",
+  "opts": [
+   "Dog でコンパイルエラー",
+   "Base でコンパイルエラー",
+   "Pet でコンパイルエラー",
+   "コンパイルが成功する"
+  ],
+  "ans": [
+   0
+  ],
+  "hint": "上にある「中身なし」のメソッドを全部書き出す。普通のクラスはそれを全部書く必要がある。",
+  "one": "中身なしは eat() と play()。Base は **abstract** なので eat() を書かなくてよい。Dog は **普通のクラス** なのに eat() がどこにもない → **Dog でエラー**。",
+  "flow": [
+   "中身なし：Animal の eat()",
+   "中身なし：Pet の play()",
+   "Base は abstract → 書き忘れてもよい",
+   "Dog は普通のクラス、eat() がない → エラー"
+  ],
+  "notes": [
+   "正解。",
+   "**引っかけ：** abstract クラスは書かなくてよい。",
+   "**引っかけ：** interface 同士の extends は正しい。",
+   "**引っかけ：** eat() がどこにも書かれていない。"
+  ],
+  "tip": "一覧に【中身なし】の印 → 普通のクラスで全部そろっているか確認。",
+  "L": [
+   0,
+   1,
+   2,
+   5
+  ],
+  "fixed": false,
+  "trap": true
+ },
+ {
+  "id": "m-16",
+  "ch": 6,
+  "lv": 2,
+  "tag": "親に引数なしコンストラクタがない",
+  "q": "次の Child の空欄に入れると、コンパイルが成功するものを選びなさい。（2つ選択）",
+  "code": "class Parent {\n    Parent(int n) { }\n}\nclass Child extends Parent {\n    Child() {\n        // 空欄\n    }\n}",
+  "opts": [
+   "super(5);",
+   "何も書かない",
+   "super();",
+   "this(5);",
+   "super(0);"
+  ],
+  "ans": [
+   0,
+   4
+  ],
+  "hint": "Parent にあるのは Parent(int) だけ。見えない super() はどこを呼ぶ？",
+  "one": "Parent はコンストラクタを書いたので、見えない Parent() は作られない。int を1つ渡す **super(5)** や **super(0)** なら呼べる。",
+  "flowTitle": "見る順番",
+  "flow": [
+   "Parent にあるのは Parent(int) だけ",
+   "何も書かなければ見えない super() → Parent() を探す → ない"
+  ],
+  "notes": [
+   "Parent(int) を呼べる → OK。",
+   "**引っかけ：** 見えない super() が入るのでエラー。",
+   "**引っかけ：** Parent() はない。",
+   "**引っかけ：** this(5) は Child(int) を探すが、ない。",
+   "Parent(int) を呼べる → OK。"
+  ],
+  "tip": "親がコンストラクタを書いたら、見えない引数なしは作られない。",
+  "L": [
+   1,
+   5
+  ],
+  "fixed": false,
+  "trap": true
+ },
+ {
+  "id": "m-17",
+  "ch": 5,
+  "lv": 2,
+  "tag": "オーバーロードできる形",
+  "q": "次のクラスに追加できるメソッドを選びなさい。（2つ選択）",
+  "code": "public class Calc {\n    int add(int a, double b) { return 0; }\n    // 追加\n}",
+  "opts": [
+   "int add(double a, int b) { return 0; }",
+   "long add(int x, double y) { return 0; }",
+   "private int add(int a, double b) { return 0; }",
+   "int add(int a) { return 0; }",
+   "void add(int b, double a) { }"
+  ],
+  "ans": [
+   0,
+   3
+  ],
+  "hint": "見るのは ( ) の中の「型の並び」だけ。元は (int, double)。",
+  "one": "名前・戻り値・修飾子は見ない。**型の並び** が (int, double) 以外なら追加できる。(double, int) と (int) が OK。",
+  "flowTitle": "見る順番",
+  "flow": [
+   "元の並びは (int, double)",
+   "飾り・戻り値・名前を消して並びだけ比べる"
+  ],
+  "notes": [
+   "(double, int) は順番が違う → OK。",
+   "**引っかけ：** 名前と戻り値が違うだけで (int, double)。",
+   "**引っかけ：** private が違うだけで (int, double)。",
+   "(int) は数が違う → OK。",
+   "**引っかけ：** 名前が入れ替わっただけで (int, double)。"
+  ],
+  "tip": "オーバーロード：型の並び（型・数・順番）が違えば OK。",
+  "L": [
+   1,
+   2
+  ],
+  "fixed": false,
+  "trap": true
+ },
+ {
+  "id": "m-18",
+  "ch": 6,
+  "lv": 2,
+  "tag": "sealed の子：名前と印",
+  "q": "次の sealed クラスの子として、正しいものを選びなさい。（2つ選択）",
+  "code": "sealed class Vehicle permits Car, Bus { }",
+  "opts": [
+   "final class Car extends Vehicle { }",
+   "class Bus extends Vehicle { }",
+   "non-sealed class Bus extends Vehicle { }",
+   "final class Bike extends Vehicle { }",
+   "abstract class Car extends Vehicle { }"
+  ],
+  "ans": [
+   0,
+   2
+  ],
+  "hint": "① permits にある名前？ ② final・sealed・non-sealed のどれかが付いている？",
+  "one": "両方そろったものだけ OK。Car（final）と Bus（non-sealed）。Bike は名前がない、印なしや abstract は印にならない。",
+  "flowTitle": "見る順番",
+  "flow": [
+   "permits にある名前は Car と Bus",
+   "子に final・sealed・non-sealed が付いているか"
+  ],
+  "notes": [
+   "名前○、印○。",
+   "**引っかけ：** 印がない。",
+   "名前○、印○。",
+   "**引っかけ：** Bike は permits にない。",
+   "**引っかけ：** abstract は印にならない。"
+  ],
+  "tip": "sealed の子は「名前」と「印」の2つをチェック。",
+  "L": [
+   0,
+   0
+  ],
+  "fixed": false,
+  "trap": true
+ },
+ {
+  "id": "m-19",
+  "ch": 6,
+  "lv": 2,
+  "tag": "クラスの final とメソッドの final",
+  "q": "次のうち、コンパイルできるものを選びなさい。（2つ選択）",
+  "code": null,
+  "opts": [
+   "abstract class A { final void m() { } }",
+   "final abstract class A { }",
+   "abstract final class A { abstract void m(); }",
+   "final class A { final void m() { } }",
+   "sealed final class A { }"
+  ],
+  "ans": [
+   0,
+   3
+  ],
+  "hint": "クラスの final は「子を作れない」、メソッドの final は「上書き禁止」。abstract と sealed は子が必要。",
+  "one": "クラスに final と abstract（または sealed）を一緒に付けると、「子を作るな」と「子が必要」で矛盾。**メソッドの final** はどのクラスにも書ける。",
+  "flowTitle": "見る順番",
+  "flow": [
+   "final がクラスに付いている？ メソッドに付いている？",
+   "クラスの final ＋ abstract / sealed なら矛盾"
+  ],
+  "notes": [
+   "メソッドの final は上書き禁止なだけ → OK。",
+   "**引っかけ：** final と abstract は矛盾。",
+   "**引っかけ：** 並べる順番を変えても矛盾は同じ。",
+   "final クラスに final メソッド → OK。",
+   "**引っかけ：** final と sealed は矛盾。"
+  ],
+  "tip": "final がどこに付いているかを見る。クラスなら継承禁止、メソッドなら上書き禁止。",
+  "fixed": false,
+  "trap": true
+ },
+ {
+  "id": "m-20",
+  "ch": 4,
+  "lv": 2,
+  "tag": "番号と値",
+  "q": "配列 int[] a = {10, 20, 30, 40, 50}; について、「20 40」と表示できるコードを選びなさい。",
+  "code": "int[] a = {10, 20, 30, 40, 50};\n// ここに選択肢",
+  "opts": [
+   "for (int i = 0; i < a.length; i++) if (i % 2 == 1) System.out.print(a[i] + \" \");",
+   "for (int i = 0; i < a.length; i++) if (i % 2 == 0) System.out.print(a[i] + \" \");",
+   "for (int i = 1; i <= a.length; i++) if (i % 2 == 0) System.out.print(a[i] + \" \");",
+   "for (int v : a) if (v % 2 == 1) System.out.print(v + \" \");"
+  ],
+  "ans": [
+   0
+  ],
+  "hint": "20 と 40 が入っている「番号」は？ i は番号、a[i] は値。",
+  "one": "値 20・40 は **番号 1・3（奇数）**。番号 0 から回して `i % 2 == 1` が正解。",
+  "flowTitle": "見る順番",
+  "flow": [
+   "値と番号の対応：10→0、20→1、30→2、40→3、50→4",
+   "20・40 の番号は 1・3 → 奇数"
+  ],
+  "notes": [
+   "正解。番号が奇数のところ。",
+   "**引っかけ：** 番号が偶数 → 10 30 50。",
+   "**引っかけ：** 1 から始めるので、番号 2・4 の値（30 50）になる。",
+   "**引っかけ：** 値はどれも偶数なので何も表示されない。"
+  ],
+  "tip": "まず「値 → 番号」の表を書く。条件が番号を見ているか値を見ているか確認。",
+  "L": [
+   0,
+   0
+  ],
+  "fixed": false,
+  "trap": true
+ },
+ {
+  "id": "m-21",
+  "ch": 4,
+  "lv": 2,
+  "tag": "2次元配列の for-each",
+  "q": "String[][] t = {{\"a\",\"b\"},{\"c\"}}; の要素をすべて表示するコードとして、コンパイルできるものを選びなさい。（2つ選択）",
+  "code": "String[][] t = {{\"a\",\"b\"},{\"c\"}};\n// ここに選択肢",
+  "opts": [
+   "for (String[] r : t) for (String s : r) System.out.print(s);",
+   "for (String s : t) System.out.print(s);",
+   "for (var r : t) for (var s : r) System.out.print(s);",
+   "for (String[] r : t) for (String[] s : r) System.out.print(s);"
+  ],
+  "ans": [
+   0,
+   2
+  ],
+  "hint": "[] が2つの配列から1つ取り出すと、[] が1つ減る。",
+  "one": "t（String[][]）から取り出すと **String[]**、さらに取り出すと **String**。var は取り出したものの型に自動で決まる。",
+  "flowTitle": "見る順番",
+  "flow": [
+   "t は String[][]",
+   "取り出すたびに [] が1つ減る"
+  ],
+  "notes": [
+   "外は String[]、中は String → OK。",
+   "**引っかけ：** t から取り出すのは String[]。String には入らない。",
+   "var が String[] と String に決まる → OK。",
+   "**引っかけ：** r から取り出すのは String。"
+  ],
+  "tip": "String[][] → String[] → String。",
+  "L": [
+   0,
+   0
+  ],
+  "fixed": false,
+  "trap": true
+ },
+ {
+  "id": "m-22",
+  "ch": 4,
+  "lv": 2,
+  "tag": "<= length の事故",
+  "q": "次のプログラムをコンパイル・実行したときの結果として、正しいものを選びなさい。",
+  "code": "public class Main {\n    public static void main(String[] args) {\n        int[] a = new int[3];\n        for (int i = 0; i <= a.length; i++) {\n            System.out.print(a[i]);\n        }\n    }\n}",
+  "opts": [
+   "000 と表示されたあと、例外がスローされる",
+   "000 と表示される",
+   "0000 と表示される",
+   "何も表示されずに例外",
+   "コンパイルエラー"
+  ],
+  "ans": [
+   0
+  ],
+  "hint": "a の番号は 0〜2。i は 3 まで回る。",
+  "one": "a は {0, 0, 0}。i = 0, 1, 2 で 0 を3回表示。i = 3 のとき **a[3] は存在しない** → ArrayIndexOutOfBoundsException。",
+  "flow": [
+   "new int[3] → {0,0,0}、番号は 0〜2",
+   "<= なので i は 3 まで回る",
+   "i = 3 で a[3] → 範囲外の例外"
+  ],
+  "notes": [
+   "正解。",
+   "**引っかけ：** 最後の周を忘れている。",
+   "**引っかけ：** a[3] は表示できない。",
+   "**引っかけ：** 3回は表示される。",
+   "**引っかけ：** 範囲外は実行時に分かる事故。"
+  ],
+  "tip": "条件に <= と length が並んだら、最後の周を確認。",
+  "L": [
+   2,
+   3,
+   4
+  ],
+  "fixed": false,
+  "trap": true
+ },
+ {
+  "id": "m-23",
+  "ch": 6,
+  "lv": 2,
+  "tag": "List に入れられる型",
+  "q": "次のクラスがあるとき、コンパイルエラーになるものを選びなさい。（2つ選択）",
+  "code": "interface Fly { }\nclass Bird implements Fly { }\nclass Crow extends Bird { }",
+  "opts": [
+   "List<Bird> a = new ArrayList<>(); a.add(new Crow());",
+   "List<Fly> b = new ArrayList<>(); b.add(new Crow());",
+   "List<Crow> c = new ArrayList<>(); c.add(new Bird());",
+   "List<Bird> d = new ArrayList<>(); d.add(new Object());",
+   "List<Object> e = new ArrayList<>(); e.add(new Bird());"
+  ],
+  "ans": [
+   2,
+   3
+  ],
+  "hint": "子は親の箱に入る。親は子の箱に入らない。",
+  "one": "List<型> に入れられるのは **その型の仲間（自分と子・孫）** だけ。Bird は Crow の親、Object は Bird の親なので入らない。",
+  "flowTitle": "見る順番",
+  "flow": [
+   "親子の図：Fly ← Bird ← Crow",
+   "入れる物が、リストの型の仲間か確認"
+  ],
+  "notes": [
+   "Crow は Bird の子 → OK。",
+   "Crow は Bird を通して Fly の仲間 → OK。",
+   "**エラー：** Bird は Crow の親。",
+   "**エラー：** Object は Bird の親。",
+   "どのクラスも Object の仲間 → OK。"
+  ],
+  "tip": "A a = new B(); ができる組み合わせだけ add できる。",
+  "L": [
+   2,
+   2
+  ],
+  "fixed": false,
+  "trap": true
+ },
+ {
+  "id": "m-24",
+  "ch": 6,
+  "lv": 2,
+  "tag": "instanceof で仲間を選ぶ",
+  "q": "次のプログラムをコンパイル・実行したときの結果として、正しいものを選びなさい。",
+  "code": "class P { String say() { return \"P\"; } }\nclass K extends P { String say() { return \"K\"; } }\npublic class Main {\n    public static void main(String[] args) {\n        Object[] list = { new K(), \"S\", new P() };\n        for (Object o : list) {\n            if (o instanceof P p) System.out.print(p.say());\n        }\n    }\n}",
+  "opts": [
+   "KP",
+   "PK",
+   "KSP",
+   "PP",
+   "コンパイルエラー"
+  ],
+  "ans": [
+   0
+  ],
+  "hint": "配列の前から順番に。\"S\" は P の仲間？",
+  "one": "1周目 K（P の子 → true）→ 中身 K の say → \"K\"。2周目 \"S\" は P の仲間ではない → 何もしない。3周目 P → \"P\"。",
+  "flow": [
+   "配列の前から1つずつ取り出す",
+   "P の仲間なら p というリモコンに入れる",
+   "メソッドは中身で決まる → K, (なし), P"
+  ],
+  "notes": [
+   "正解。",
+   "**引っかけ：** 順番は配列の並び順。",
+   "**引っかけ：** \"S\" は P の仲間ではないので表示されない。",
+   "**引っかけ：** メソッドは中身（K）で決まる。",
+   "**引っかけ：** instanceof の後ろに名前を付ける書き方は正しい。"
+  ],
+  "tip": "for-each は前から順番。instanceof は「仲間？」と聞くだけ。",
+  "L": [
+   5,
+   6,
+   6
+  ],
+  "fixed": false,
+  "trap": true
+ },
+ {
+  "id": "m-25",
+  "ch": 1,
+  "lv": 2,
+  "tag": "import と *",
+  "q": "次のパッケージ構成で、Main から Tool と Util の両方を使うための import として正しいものを選びなさい。",
+  "code": "// app/Main.java       package app;\n// lib/Tool.java       package lib;        public class Tool { }\n// lib/sub/Util.java   package lib.sub;    public class Util { }",
+  "opts": [
+   "import lib.*;\nimport lib.sub.*;",
+   "import lib.*;",
+   "import app.lib.*;\nimport app.lib.sub.*;",
+   "import static lib.Tool;\nimport static lib.sub.Util;"
+  ],
+  "ans": [
+   0
+  ],
+  "hint": "* はそのパッケージのすぐ下のクラスだけ。import には、クラスが実際にいる場所を書く。",
+  "one": "`import lib.*;` で入るのは Tool だけ。さらに下の lib.sub の Util は入らないので、もう1行必要。",
+  "flowTitle": "見る順番",
+  "flow": [
+   "Tool は lib、Util は lib.sub にいる",
+   "* はすぐ下のクラスだけ → 2行必要"
+  ],
+  "notes": [
+   "正解。",
+   "**引っかけ：** * はさらに下のパッケージの中までは入らない。",
+   "**引っかけ：** 自分のパッケージ名を前に付けない。",
+   "**引っかけ：** import static はクラスの読み込みには使わない。"
+  ],
+  "tip": "import はクラスがいる場所そのまま。* はすぐ下だけ。java.lang は不要。",
+  "L": [
+   1,
+   2
+  ],
+  "fixed": false,
+  "trap": true
+ },
+ {
+  "id": "m-26",
+  "ch": 1,
+  "lv": 2,
+  "tag": "-d と -cp",
+  "q": "package shop; の shop/Order.java をコンパイルして out フォルダに置き、実行するコマンドとして正しいものを選びなさい。",
+  "code": null,
+  "opts": [
+   "javac -d out shop/Order.java\njava -cp out shop.Order",
+   "javac -d out shop/Order.java\njava shop.Order",
+   "javac shop/Order.java\njava -cp out shop.Order",
+   "javac -d out shop/Order.java\njava -cp out out.shop.Order"
+  ],
+  "ans": [
+   0
+  ],
+  "hint": "-d で置いた場所を -cp で教える。実行はパッケージ名.クラス名。",
+  "one": "-d out で out/shop/Order.class ができる。実行は **-cp out** で探す場所を教えて、**shop.Order**。",
+  "flowTitle": "見る順番",
+  "flow": [
+   "-d out → out の中に置く",
+   "-cp out → out の中を探す、名前は shop.Order"
+  ],
+  "notes": [
+   "正解。",
+   "**引っかけ：** -cp がないと out の中を探さない。",
+   "**引っかけ：** -d がないので out に置かれていない。",
+   "**引っかけ：** out はパッケージ名ではない。"
+  ],
+  "tip": "-d と -cp には同じフォルダ名。",
+  "fixed": false,
+  "trap": true
  }
 ];
 const HARD = [
@@ -10122,8 +11137,697 @@ const HARD = [
   "hard": true
  }
 ];
-const ALLQ = QUESTIONS.concat(typeof MORE !== 'undefined' ? MORE : [], typeof BANK !== 'undefined' ? BANK : [], typeof MOCK !== 'undefined' ? MOCK : [], TRAPS, HARD).map(q => Object.assign({}, q, {ans: Array.isArray(q.ans) ? q.ans : [q.ans]}));
-const srcOk = q => ui.src === 'mock' ? !!q.mock : ui.src === 'trap' ? !!q.trap : true;
+const READ = [
+ {
+  "id": "r-01",
+  "ch": 5,
+  "lv": 1,
+  "tag": "部品の見分け：コンストラクタ",
+  "q": "クラス名が Shop のとき、次の行は何ですか？\n\npublic Shop(int id) {",
+  "code": null,
+  "opts": [
+   "コンストラクタの宣言",
+   "メソッドの宣言",
+   "フィールド",
+   "コンストラクタの呼び出し"
+  ],
+  "ans": [
+   0
+  ],
+  "fixed": true,
+  "hint": "名前の前に void・int などの型はある？ 名前はクラス名と同じ？",
+  "one": "名前が **クラス名と同じ** で、前に **戻り値の型がない**（public は飾り）。後ろに { が続くので「宣言」。→ **コンストラクタの宣言**。",
+  "flowTitle": "見る順番",
+  "flow": [
+   "( ) がある → 変数ではない",
+   "( ) のあとが { → 宣言",
+   "型がなく、名前がクラス名 → コンストラクタ"
+  ],
+  "notes": [
+   "正解。",
+   "**引っかけ：** メソッドなら名前の前に void・int などの型がある。",
+   "**引っかけ：** ( ) があるのでフィールドではない。",
+   "**引っかけ：** 呼び出しは new Shop(1); のように ; で終わる。"
+  ],
+  "tip": "飾り（public など）を飛ばして、次に型があればメソッド、なければコンストラクタ。",
+  "read": true
+ },
+ {
+  "id": "r-02",
+  "ch": 5,
+  "lv": 1,
+  "tag": "部品の見分け：void の引っかけ",
+  "q": "クラス名が Shop のとき、次の行は何ですか？\n\nvoid Shop() {",
+  "code": null,
+  "opts": [
+   "メソッドの宣言",
+   "コンストラクタの宣言",
+   "フィールド",
+   "コンパイルエラーになる"
+  ],
+  "ans": [
+   0
+  ],
+  "fixed": true,
+  "hint": "void は「何も返さない」という型。型があるのは？",
+  "one": "名前はクラス名と同じでも、前に **void（型）** があるので **メソッドの宣言**。紛らわしいが、エラーにはならない。",
+  "flowTitle": "見る順番",
+  "flow": [
+   "名前の前に void がある → 型がある",
+   "型があればメソッド（名前がクラス名でも）"
+  ],
+  "notes": [
+   "正解。",
+   "**引っかけ：** コンストラクタには void を書かない。",
+   "**引っかけ：** ( ) があるのでフィールドではない。",
+   "**引っかけ：** クラス名と同じ名前のメソッドも書ける（おすすめはされない）。"
+  ],
+  "tip": "void があれば必ずメソッド。",
+  "read": true
+ },
+ {
+  "id": "r-03",
+  "ch": 2,
+  "lv": 1,
+  "tag": "型を見つける",
+  "q": "次の行で「型」はどれですか？\n\nprivate static final double RATE = 0.1;",
+  "code": null,
+  "opts": [
+   "double",
+   "private",
+   "static",
+   "final",
+   "RATE"
+  ],
+  "ans": [
+   0
+  ],
+  "fixed": true,
+  "hint": "飾り（見える範囲・性質を表す言葉）を飛ばして、最初の単語。",
+  "one": "private・static・final は **飾り**。飛ばして最初に出てくる **double** が型。RATE は名前。",
+  "flowTitle": "見る順番",
+  "flow": [
+   "飾りを飛ばす：private / static / final",
+   "最初に出てくる単語が型 → double"
+  ],
+  "notes": [
+   "正解。",
+   "**引っかけ：** 見える範囲を表す飾り。",
+   "**引っかけ：** 性質（黒板）を表す飾り。",
+   "**引っかけ：** 性質（変更禁止）を表す飾り。",
+   "**引っかけ：** 型の後ろは変数の名前。"
+  ],
+  "tip": "基本型は小文字8つ、参照型は大文字で始まる。",
+  "read": true
+ },
+ {
+  "id": "r-04",
+  "ch": 6,
+  "lv": 1,
+  "tag": "親子の見分け",
+  "q": "次のクラス宣言で、C の「親」はどれですか？\n\npublic class C extends B implements X, Y { }",
+  "code": null,
+  "opts": [
+   "B",
+   "X と Y",
+   "B と X と Y",
+   "親はいない"
+  ],
+  "ans": [
+   0
+  ],
+  "fixed": true,
+  "hint": "extends の右が親。implements の右は約束（interface）。",
+  "one": "**extends の右（B）が親**。X と Y は interface（約束）で、いくつでも書ける。クラスの親は1つだけ。",
+  "flowTitle": "見る順番",
+  "flow": [
+   "extends の右 → 親",
+   "implements の右 → 約束"
+  ],
+  "notes": [
+   "正解。",
+   "**引っかけ：** implements の右は「約束」。",
+   "**引っかけ：** 親（extends）は1つだけ。",
+   "**引っかけ：** extends があるので親はいる。"
+  ],
+  "tip": "一覧には「C → B（約束：X, Y）」と書く。",
+  "read": true
+ },
+ {
+  "id": "r-05",
+  "ch": 5,
+  "lv": 1,
+  "tag": "クラス名の4つの役割",
+  "q": "次の行の「2つ目の Item」の役割は何ですか？\n\nItem a = new Item(\"A\");",
+  "code": null,
+  "opts": [
+   "コンストラクタの呼び出し（実物を作る）",
+   "型（リモコンの種類）",
+   "クラスの名前を決めている",
+   "コンストラクタの宣言"
+  ],
+  "ans": [
+   0
+  ],
+  "fixed": true,
+  "hint": "すぐ前の単語は何？",
+  "one": "すぐ前が **new** → **コンストラクタを呼んで実物を作る**。1つ目の Item は、後ろに変数名 a があるので **型**。",
+  "flowTitle": "見る順番",
+  "flow": [
+   "前が class → 名前、前が new → 作る",
+   "後ろが変数名 → 型"
+  ],
+  "notes": [
+   "正解。",
+   "**引っかけ：** それは1つ目の Item（後ろに a がある）。",
+   "**引っかけ：** 名前を決めるのは class Item { の行。",
+   "**引っかけ：** 宣言は { が続く。この行は ; で終わる。"
+  ],
+  "tip": "同じ Item でも、前後の単語で役割が決まる。",
+  "read": true
+ },
+ {
+  "id": "r-06",
+  "ch": 6,
+  "lv": 2,
+  "tag": "new で親から順に",
+  "q": "次のプログラムを実行したときの表示を選びなさい。",
+  "code": "class A { A() { System.out.print(\"a\"); } }\nclass B extends A { B() { System.out.print(\"b\"); } }\nclass C extends B { C() { super(); System.out.print(\"c\"); } }\npublic class Main {\n    public static void main(String[] args) {\n        new C();\n        System.out.print(\"!\");\n    }\n}",
+  "opts": [
+   "abc!",
+   "cba!",
+   "c!",
+   "!abc",
+   "コンパイルエラー"
+  ],
+  "ans": [
+   0
+  ],
+  "hint": "コンストラクタの最初には super()（見えなくても）。一番上まで上がってから表示が始まる。",
+  "one": "new C() → C() の super() → B() の見えない super() → A()。**A から表示して戻る** → a b c、最後に main に戻って !。",
+  "flow": [
+   "main から new C() → C のコンストラクタへ",
+   "super() で B へ",
+   "B の見えない super() で A へ → a",
+   "B に戻って b",
+   "C に戻って c",
+   "main に戻って !"
+  ],
+  "notes": [
+   "正解。",
+   "**引っかけ：** 先に呼んだほうから表示されるわけではない。",
+   "**引っかけ：** 親のコンストラクタも必ず動く。",
+   "**引っかけ：** new の行が終わってから次の行。",
+   "**引っかけ：** super(); を書いても書かなくても同じ。"
+  ],
+  "tip": "new → 一番上の親まで上がる → 上から順に表示しながら戻る。",
+  "L": [
+   5,
+   2,
+   0,
+   1,
+   2,
+   6
+  ],
+  "fixed": false,
+  "read": true
+ },
+ {
+  "id": "r-07",
+  "ch": 6,
+  "lv": 2,
+  "tag": "中身になければ親へ上がる",
+  "q": "次のプログラムを実行したときの表示を選びなさい。",
+  "code": "class A {\n    void hi() { System.out.print(\"A-hi \"); }\n    void bye() { System.out.print(\"A-bye \"); }\n}\nclass B extends A {\n    void bye() { System.out.print(\"B-bye \"); }\n}\npublic class Main {\n    public static void main(String[] args) {\n        A x = new B();\n        x.hi();\n        x.bye();\n    }\n}",
+  "opts": [
+   "A-hi B-bye",
+   "A-hi A-bye",
+   "B-bye だけ",
+   "コンパイルエラー"
+  ],
+  "ans": [
+   0
+  ],
+  "hint": "呼べるかはリモコンの型（A）。動くのは中身（B）。中身になければ親へ上がる。",
+  "one": "hi() は B にない → **親の A へ上がって** A の hi。bye() は B が上書き → **B の bye**。",
+  "flow": [
+   "型は A、中身は B",
+   "hi() → B にない → 親 A の hi",
+   "bye() → B が上書き → B の bye"
+  ],
+  "notes": [
+   "正解。",
+   "**引っかけ：** bye は B が上書きしているので B。",
+   "**引っかけ：** hi は親から受け継いでいるので動く。",
+   "**引っかけ：** A に hi も bye もあるので呼べる。"
+  ],
+  "tip": "実行時の探し方：中身のクラス → なければ親 → さらに親。",
+  "L": [
+   9,
+   10,
+   11
+  ],
+  "fixed": false,
+  "read": true
+ },
+ {
+  "id": "r-08",
+  "ch": 6,
+  "lv": 3,
+  "tag": "名前だけの呼び出し（this）",
+  "q": "次のプログラムを実行したときの表示を選びなさい。",
+  "code": "class A {\n    void start() { System.out.print(\"s\"); step(); }\n    void step()  { System.out.print(\"A\"); }\n}\nclass B extends A {\n    void step()  { System.out.print(\"B\"); }\n}\npublic class Main {\n    public static void main(String[] args) {\n        new B().start();\n    }\n}",
+  "opts": [
+   "sB",
+   "sA",
+   "sAB",
+   "B",
+   "コンパイルエラー"
+  ],
+  "ans": [
+   0
+  ],
+  "hint": "start() の中の step() は this.step()。this の中身は何？",
+  "one": "start() は A に書いてあるが、**名前だけの step() は this.step()**。this（今のオブジェクト）の中身は B なので **B の step**。",
+  "flow": [
+   "中身は B。start() は B にない → 親 A の start",
+   "s を表示",
+   "step() は this.step() → 中身 B の step → B"
+  ],
+  "notes": [
+   "正解。",
+   "**引っかけ：** start が A に書いてあっても、step は private ではないので上書きされ、中身（B）のものが動く。private だったら A。",
+   "**引っかけ：** 動く step は1つだけ。",
+   "**引っかけ：** start も動いて s を表示する。",
+   "**引っかけ：** 正しく呼べる。"
+  ],
+  "tip": "名前だけの m() は this.m()。上書きされていれば中身のもの、private なら書いてあるクラスのもの。",
+  "L": [
+   9,
+   1,
+   5
+  ],
+  "fixed": false,
+  "read": true
+ },
+ {
+  "id": "r-09",
+  "ch": 6,
+  "lv": 2,
+  "tag": "println は toString を呼ぶ",
+  "q": "次のプログラムを実行したときの表示を選びなさい。",
+  "code": "class Card {\n    String n;\n    Card(String n) { this.n = n; }\n    public String toString() { return \"[\" + n + \"]\"; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Card c = new Card(\"Q\");\n        System.out.println(c);\n    }\n}",
+  "opts": [
+   "[Q]",
+   "Q",
+   "Card@から始まる文字",
+   "コンパイルエラー"
+  ],
+  "ans": [
+   0
+  ],
+  "hint": "println にオブジェクトを渡すと、自動で何が呼ばれる？",
+  "one": "println(c) は **自動で c.toString()** を呼ぶ。Card が toString を書いているので \"[Q]\"。",
+  "flow": [
+   "new Card(\"Q\") → n に \"Q\"",
+   "println(c) → 見えない c.toString() へ移る",
+   "\"[\" + n + \"]\" を返す → [Q]"
+  ],
+  "notes": [
+   "正解。",
+   "**引っかけ：** toString の [ ] も付く。",
+   "**引っかけ：** toString を書いていないときの表示。",
+   "**引っかけ：** 正しく動く。"
+  ],
+  "tip": "自動で呼ばれるもの：println → toString、try-with-resources → close。",
+  "L": [
+   7,
+   8,
+   3
+  ],
+  "fixed": false,
+  "read": true
+ },
+ {
+  "id": "r-10",
+  "ch": 5,
+  "lv": 2,
+  "tag": "戻り先は呼んだ行の続き",
+  "q": "次のプログラムを実行したときの表示を選びなさい。",
+  "code": "public class Main {\n    static void f() {\n        System.out.print(\"f1 \");\n        g();\n        System.out.print(\"f2 \");\n    }\n    static void g() {\n        System.out.print(\"g \");\n    }\n    public static void main(String[] args) {\n        System.out.print(\"m1 \");\n        f();\n        System.out.print(\"m2\");\n    }\n}",
+  "opts": [
+   "m1 f1 g f2 m2",
+   "m1 f1 f2 g m2",
+   "m1 g f1 f2 m2",
+   "m1 f1 g m2"
+  ],
+  "ans": [
+   0
+  ],
+  "hint": "g の } に着いたら、g を呼んだ行（f の中）の続きへ戻る。",
+  "one": "main → f へ移る → f の途中で g へ移る → g の } で **f の続き** に戻る（f2）→ f の } で **main の続き** に戻る（m2）。",
+  "flow": [
+   "main から始まる → m1",
+   "f() へ移る → f1",
+   "g() へ移る → g",
+   "g の } → f の続きへ → f2",
+   "f の } → main の続きへ → m2"
+  ],
+  "notes": [
+   "正解。戻り先メモ：main → f → g、戻るたびに右から消す。",
+   "**引っかけ：** g は f の途中で呼ばれるので、f2 より先。",
+   "**引っかけ：** g は f の中で呼ばれる。",
+   "**引っかけ：** g から戻ったあと、f の続き（f2）がある。"
+  ],
+  "tip": "戻り先メモ：main 12 → f 4 → g。戻ったら、その行の次から。",
+  "L": [
+   10,
+   2,
+   7,
+   4,
+   12
+  ],
+  "fixed": false,
+  "read": true
+ },
+ {
+  "id": "r-11",
+  "ch": 4,
+  "lv": 2,
+  "tag": "if の } では戻らない",
+  "q": "次のプログラムを実行したときの表示を選びなさい。",
+  "code": "public class Main {\n    static void check(int n) {\n        if (n > 0) {\n            System.out.print(\"P\");\n        }\n        System.out.print(\"E\");\n    }\n    public static void main(String[] args) {\n        check(5);\n        check(-1);\n    }\n}",
+  "opts": [
+   "PEE",
+   "PE",
+   "PEP",
+   "EE"
+  ],
+  "ans": [
+   0
+  ],
+  "hint": "if の } は、メソッドの終わりではない。",
+  "one": "check(5)：P、if の } のあと続けて E。check(-1)：if に入らず E。合計 **PEE**。",
+  "flow": [
+   "check(5) → n は 5 → if に入って P",
+   "if の } → まだ戻らない → E",
+   "メソッドの } で main に戻る → check(-1) → E だけ"
+  ],
+  "notes": [
+   "正解。",
+   "**引っかけ：** if の } で戻ると考えた答え。2回目の E を忘れている。",
+   "**引っかけ：** -1 は if の条件を満たさない。",
+   "**引っかけ：** 1回目は if に入る。"
+  ],
+  "tip": "戻るのは「メソッドの最後の }」「return」「例外」だけ。",
+  "L": [
+   3,
+   5,
+   9
+  ],
+  "fixed": false,
+  "read": true
+ },
+ {
+  "id": "r-12",
+  "ch": 7,
+  "lv": 3,
+  "tag": "例外で一気に戻る",
+  "q": "次のプログラムを実行したときの表示を選びなさい。",
+  "code": "public class Main {\n    static void a() {\n        System.out.print(\"a1 \");\n        b();\n        System.out.print(\"a2 \");\n    }\n    static void b() {\n        System.out.print(\"b1 \");\n        throw new RuntimeException();\n    }\n    public static void main(String[] args) {\n        try {\n            a();\n            System.out.print(\"m \");\n        } catch (RuntimeException e) {\n            System.out.print(\"catch\");\n        }\n    }\n}",
+  "opts": [
+   "a1 b1 catch",
+   "a1 b1 a2 m catch",
+   "a1 b1 a2 catch",
+   "a1 b1 m catch"
+  ],
+  "ans": [
+   0
+  ],
+  "hint": "例外が起きたら、合う catch がある場所まで、途中の残りを全部飛ばして戻る。",
+  "one": "b で例外 → b の残りを飛ばす → a の残り（a2）も飛ばす → main の try の残り（m）も飛ばす → **catch**。",
+  "flow": [
+   "main → a → a1",
+   "a → b → b1",
+   "例外 → 合う catch まで一気に戻る",
+   "a2 と m は飛ばされる → catch"
+  ],
+  "notes": [
+   "正解。",
+   "**引っかけ：** 例外のときは、呼んだ行の続きには戻らない。",
+   "**引っかけ：** a2 も飛ばされる。",
+   "**引っかけ：** m も飛ばされる。"
+  ],
+  "tip": "例外 → 続きは全部飛ばして、合う catch へ。",
+  "L": [
+   2,
+   7,
+   8,
+   15
+  ],
+  "fixed": false,
+  "read": true
+ },
+ {
+  "id": "r-13",
+  "ch": 5,
+  "lv": 2,
+  "tag": "エラーの行：static とノート",
+  "q": "次のプログラムで、コンパイルエラーになる行を選びなさい。",
+  "code": "public class Main {\n    int count = 0;                       // (1)\n    static int total = 0;                // (2)\n    public static void main(String[] args) {\n        total++;                         // (3)\n        count++;                         // (4)\n    }\n}",
+  "opts": [
+   "(4)",
+   "(3)",
+   "(1)",
+   "(2)",
+   "エラーはない"
+  ],
+  "ans": [
+   0
+  ],
+  "hint": "main は static。static でない count はノート。",
+  "one": "static な main から使えるのは static（黒板）だけ。**count は static なし（ノート）** → (4) でエラー。",
+  "flow": [
+   "main は static（先生）",
+   "total は static → OK",
+   "count は static なし → エラー"
+  ],
+  "notes": [
+   "正解。",
+   "**引っかけ：** total は static なので使える。",
+   "**引っかけ：** フィールドの宣言自体は正しい。",
+   "**引っかけ：** static フィールドの宣言も正しい。",
+   "**引っかけ：** (4) がエラー。"
+  ],
+  "tip": "見張り①：static の中で static でないものを使っていない？",
+  "L": [
+   3,
+   4,
+   5
+  ],
+  "fixed": false,
+  "read": true
+ },
+ {
+  "id": "r-14",
+  "ch": 2,
+  "lv": 2,
+  "tag": "エラーの行：値のないローカル変数",
+  "q": "次のプログラムで、コンパイルエラーになる行を選びなさい。",
+  "code": "public class Main {\n    static int s;                        // (1)\n    public static void main(String[] args) {\n        int x;                           // (2)\n        System.out.println(s);           // (3)\n        System.out.println(x);           // (4)\n    }\n}",
+  "opts": [
+   "(4)",
+   "(3)",
+   "(2)",
+   "(1)",
+   "エラーはない"
+  ],
+  "ans": [
+   0
+  ],
+  "hint": "フィールドは自動で 0 が入る。ローカル変数（机）は？",
+  "one": "s はフィールド → 自動で 0。x は **ローカル変数** → 値を入れずに使うと **(4) でエラー**。宣言するだけ（(2)）ならエラーではない。",
+  "flow": [
+   "s はフィールド → 自動で 0",
+   "x はローカル変数 → 自動では入らない",
+   "値のない x を使う → エラー"
+  ],
+  "notes": [
+   "正解。",
+   "**引っかけ：** フィールドは 0 が入っているので使える。",
+   "**引っかけ：** 宣言だけならエラーではない。使ったときにエラー。",
+   "**引っかけ：** 正しい宣言。",
+   "**引っかけ：** (4) がエラー。"
+  ],
+  "tip": "見張り②：ローカル変数に値が入っている？",
+  "L": [
+   1,
+   3,
+   5
+  ],
+  "fixed": false,
+  "read": true
+ },
+ {
+  "id": "r-15",
+  "ch": 6,
+  "lv": 2,
+  "tag": "エラーの行：リモコンの型にない",
+  "q": "次のプログラムで、コンパイルエラーになる行を選びなさい。",
+  "code": "class A { void a() { } }\nclass B extends A { void b() { } }\npublic class Main {\n    public static void main(String[] args) {\n        A x = new B();                   // (1)\n        x.a();                           // (2)\n        x.b();                           // (3)\n        ((B) x).b();                     // (4)\n    }\n}",
+  "opts": [
+   "(3)",
+   "(1)",
+   "(2)",
+   "(4)",
+   "エラーはない"
+  ],
+  "ans": [
+   0
+  ],
+  "hint": "呼べるかどうかは、リモコンの型で決まる。",
+  "one": "x の型は **A**。A に b() はないので **(3) でエラー**。(4) は B にキャストしてから呼ぶので OK。",
+  "flow": [
+   "型は A、中身は B",
+   "A に a() はある → OK",
+   "A に b() はない → エラー",
+   "B にキャストしてから呼ぶ → OK"
+  ],
+  "notes": [
+   "正解。",
+   "**引っかけ：** 子を親の型に入れるのは OK。",
+   "**引っかけ：** A に a() がある。",
+   "**引っかけ：** ( ) で囲んでキャストしてから呼んでいるので OK。",
+   "**引っかけ：** (3) がエラー。"
+  ],
+  "tip": "見張り④：リモコンの型にそのメソッドはある？",
+  "L": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "fixed": false,
+  "read": true
+ },
+ {
+  "id": "r-16",
+  "ch": 4,
+  "lv": 2,
+  "tag": "エラーの行：届かない行",
+  "q": "次のプログラムで、コンパイルエラーになる行を選びなさい。",
+  "code": "public class Main {\n    static int f(int n) {\n        if (n > 0) {\n            return 1;                    // (1)\n        }\n        for (int i = 0; i < 3; i++) {\n            if (i == 1) continue;        // (2)\n            System.out.print(i);         // (3)\n        }\n        return 0;                        // (4)\n        System.out.print(\"end\");         // (5)\n    }\n    public static void main(String[] args) { f(0); }\n}",
+  "opts": [
+   "(5)",
+   "(3)",
+   "(1)",
+   "(2)",
+   "エラーはない"
+  ],
+  "ans": [
+   0
+  ],
+  "hint": "return・break・continue の直後に、同じ { } の中の行がある？",
+  "one": "(4) の return のすぐ後ろに (5) がある → **絶対に実行されない行（到達不能）** → エラー。(2) の continue は if の中なので、(3) に届くことがある。",
+  "flow": [
+   "(1) の return は if の中 → 外の行には届く",
+   "(2) の continue も if の中 → (3) に届く",
+   "(4) の return の直後に (5) → 届かない → エラー"
+  ],
+  "notes": [
+   "正解。",
+   "**引っかけ：** continue は if の中。i が 1 以外なら (3) に届く。",
+   "**引っかけ：** if の中の return は問題ない。",
+   "**引っかけ：** if 付きの continue は問題ない。",
+   "**引っかけ：** (5) がエラー。"
+  ],
+  "tip": "return・break・continue・throw の直後（同じ { } の中）に行があればエラー。",
+  "L": [
+   3,
+   6,
+   10
+  ],
+  "fixed": false,
+  "read": true
+ },
+ {
+  "id": "r-17",
+  "ch": 6,
+  "lv": 2,
+  "tag": "宣言の行のエラー",
+  "q": "次のプログラムで、コンパイルエラーになる行を選びなさい。",
+  "code": "interface Go { void go(); }                 // (1)\nabstract class Base implements Go { }       // (2)\nclass Car extends Base {                    // (3)\n    void go() { System.out.print(\"go\"); }   // (4)\n}",
+  "opts": [
+   "(4)",
+   "(3)",
+   "(2)",
+   "(1)",
+   "エラーはない"
+  ],
+  "ans": [
+   0
+  ],
+  "hint": "interface の go() は見えない public。上書きは同じか広く。",
+  "one": "(2) は abstract なので go() を書かなくてよい。(3) の Car は (4) で go() を書いている。でも **public がない**（狭くした）→ **(4) でエラー**。",
+  "flow": [
+   "Go の go() は見えない public",
+   "Base は abstract → 書かなくてよい",
+   "Car の go() に public がない → 狭くした → エラー"
+  ],
+  "notes": [
+   "正解。",
+   "**引っかけ：** Car は go() を書いているので、書き忘れではない。",
+   "**引っかけ：** abstract クラスは書かなくてよい。",
+   "**引っかけ：** interface の宣言は正しい。",
+   "**引っかけ：** (4) がエラー。"
+  ],
+  "tip": "宣言の行チェック：interface の実装は必ず public。",
+  "L": [
+   0,
+   1,
+   3
+  ],
+  "fixed": false,
+  "read": true
+ },
+ {
+  "id": "r-18",
+  "ch": 6,
+  "lv": 2,
+  "tag": "エラーに見えてエラーではない",
+  "q": "次のうち、コンパイルエラーにならないものを選びなさい。（2つ選択）",
+  "code": null,
+  "opts": [
+   "private メソッドを、同じクラスの別のメソッドから呼ぶ",
+   "abstract クラスに、中身のある普通のメソッドを書く",
+   "final クラスを extends する",
+   "static な main の中で this を使う",
+   "interface を実装するメソッドを protected にする"
+  ],
+  "ans": [
+   0,
+   1
+  ],
+  "hint": "「外からはダメ」「子が必要」など、ルールの意味を思い出す。",
+  "one": "private は **外から** がダメなだけ。abstract クラスは **普通のメソッドも持てる**。ほかの3つはエラー。",
+  "flowTitle": "見る順番",
+  "flow": [
+   "ルールの「意味」で判断する"
+  ],
+  "notes": [
+   "OK。同じクラスの中からは呼べる。",
+   "OK。abstract クラスは普通のメソッドも書ける。",
+   "**エラー：** final クラスは継承禁止。",
+   "**エラー：** static の中に this はない。",
+   "**エラー：** interface の実装は public。"
+  ],
+  "tip": "エラーに見えて OK：private を中から呼ぶ、abstract に普通のメソッド、permits の省略（同じファイル）。",
+  "fixed": false,
+  "read": true
+ }
+];
+const ALLQ = QUESTIONS.concat(typeof MORE !== 'undefined' ? MORE : [], typeof BANK !== 'undefined' ? BANK : [], typeof MOCK !== 'undefined' ? MOCK : [], TRAPS, HARD, READ).map(q => Object.assign({}, q, {ans: Array.isArray(q.ans) ? q.ans : [q.ans]}));
+const srcOk = q => ui.src === 'mock' ? !!q.mock : ui.src === 'trap' ? !!q.trap : ui.src === 'read' ? !!q.read : true;
 const QMAP = Object.fromEntries(ALLQ.map(q => [q.id, q]));
 const CH = {1:'Javaの概要',2:'データ型と文字列',3:'演算子と条件分岐',4:'繰り返し',5:'クラス',6:'継承とインタフェース',7:'例外処理'};
 const LV = {1:'やさしい',2:'ふつう',3:'本番レベル'};
@@ -10475,7 +12179,7 @@ function pickHTML(){
   const lvChips = [0,1,2,3].map(l => '<button class="chip" data-lv="' + l + '" aria-pressed="' + (ui.lv === l) + '">' + (l ? LV[l] : 'すべて') + '</button>').join('');
   const nMock = ALLQ.filter(q => q.mock).length;
   const nTrap = ALLQ.filter(q => q.trap).length;
-  const srcChips = '<button class="chip" data-src="all" aria-pressed="' + (ui.src !== 'mock' && ui.src !== 'trap') + '">すべて</button><button class="chip" data-src="mock" aria-pressed="' + (ui.src === 'mock') + '">模擬試験の形式<small>' + nMock + '問</small></button><button class="chip" data-src="trap" aria-pressed="' + (ui.src === 'trap') + '">つまずきの罠<small>' + nTrap + '問</small></button>';
+  const srcChips = '<button class="chip" data-src="all" aria-pressed="' + (ui.src !== 'mock' && ui.src !== 'trap' && ui.src !== 'read') + '">すべて</button><button class="chip" data-src="mock" aria-pressed="' + (ui.src === 'mock') + '">模擬試験の形式<small>' + nMock + '問</small></button><button class="chip" data-src="trap" aria-pressed="' + (ui.src === 'trap') + '">つまずきの罠<small>' + nTrap + '問</small></button><button class="chip" data-src="read" aria-pressed="' + (ui.src === 'read') + '">辿り方ドリル<small>' + ALLQ.filter(q => q.read).length + '問</small></button>';
   const cnt = [1,3,5].map(c => '<button class="chip" data-count="' + c + '" aria-pressed="' + (ui.count === c) + '">' + c + '問' + (c === 1 ? 'だけ' : '') + '</button>').join('');
   const avail = ALLQ.filter(q => (!ui.ch || q.ch === ui.ch) && (!ui.lv || q.lv === ui.lv) && srcOk(q)).length;
   const info = ui.mode === 'learn' ? 'ヒントや「答えを見てから解く」が使えます。1問ごとに解説が出ます。攻略本を見ながら進めるイメージです。' : 'ヒントなしで、最後にまとめて結果と解説を見ます。間違えた問題は「発見ノート」に入ります。';
@@ -10483,7 +12187,7 @@ function pickHTML(){
     '<div class="seg" role="group" aria-label="モード"><button data-mode-set="learn" aria-pressed="' + (ui.mode === 'learn') + '">学習モード</button><button data-mode-set="test" aria-pressed="' + (ui.mode === 'test') + '">テストモード</button></div>' +
     '<p class="modeinfo">' + info + '</p>' +
     '<section class="card"><h3 style="font-size:.95rem;margin-bottom:8px">分野</h3><div class="chips">' + chChips + '</div></section>' +
-    '<section class="card"><h3 style="font-size:.95rem;margin-bottom:8px">出題の形</h3><div class="chips">' + srcChips + '</div><p class="small muted" style="margin:8px 0 0">' + (ui.src === 'trap' ? 'つまずきの罠：模試でつまずきやすかった論点（static と this、フィールドは型・メソッドは中身、見えない super()、interface の public、sealed、アクセス修飾子、record など）を練習する問題です。選択肢ごとに、なぜ罠なのかが出ます。' : '模擬試験の形式：本番と同じように選択肢が多く、2〜4つ選ぶ問題や「エラーになるのはどこ？」の問題です。どれもステップで確認できます。') + '</p></section>' +
+    '<section class="card"><h3 style="font-size:.95rem;margin-bottom:8px">出題の形</h3><div class="chips">' + srcChips + '</div><p class="small muted" style="margin:8px 0 0">' + (ui.src === 'read' ? '辿り方ドリル：コードの部品（フィールド・コンストラクタ・メソッド・型）の見分け方、別のクラスに移るタイミング、戻るタイミング、コンパイルエラーの場所を、短いコードで1つずつ練習します。PDF「コードの辿り方とコンパイルエラーの見つけ方」と同じ順番です。' : ui.src === 'trap' ? 'つまずきの罠：模試でつまずきやすかった論点（static と this、フィールドは型・メソッドは中身、見えない super()、interface の public、sealed、アクセス修飾子、record など）を練習する問題です。選択肢ごとに、なぜ罠なのかが出ます。' : '模擬試験の形式：本番と同じように選択肢が多く、2〜4つ選ぶ問題や「エラーになるのはどこ？」の問題です。どれもステップで確認できます。') + '</p></section>' +
     '<section class="card"><h3 style="font-size:.95rem;margin-bottom:8px">難しさ</h3><div class="chips">' + lvChips + '</div></section>' +
     '<section class="card"><h3 style="font-size:.95rem;margin-bottom:8px">問題数</h3><div class="chips">' + cnt + '</div><p class="small muted" style="margin:8px 0 0">スキマ時間なら1問だけでも十分です。</p></section>' +
     '<button class="btn cta wide" data-start' + (avail ? '' : ' disabled') + '>' + (avail ? 'はじめる（' + Math.min(ui.count, avail) + '問）' : 'この条件の問題はまだありません') + '</button>' +
@@ -11089,7 +12793,37 @@ const OX = [
 [1,"javac A.java で、ファイルの中のクラス全部の class ファイルができる","だから java B も動く。",1,'nb'],
 [1,"java Sample.java は、コンパイルと実行を1回で行う","ソースファイルモード。",1,'nb'],
 [0,"java Sample.java は、ファイルの最後のクラスの main を動かす","最初のクラス。",1,'nb'],
-[1,"ファイルが複数ある問題は、main を持つクラスから読む","ほかは部品。呼ばれたら見に行く。",1,'nb']
+[1,"ファイルが複数ある問題は、main を持つクラスから読む","ほかは部品。呼ばれたら見に行く。",1,'nb'],
+[1, "class C extends B implements X の C の親は B だけ", "extends の右が親。implements の右は約束（interface）。", 6, "nb"],
+[0, "void Shop() { } は Shop クラスのコンストラクタ", "void（型）があるのでメソッド。コンストラクタは型を書かない。", 5, "nb"],
+[1, "public Shop(int id) { はコンストラクタの宣言", "名前がクラス名と同じで、前に型がない。", 5, "nb"],
+[1, "private static final double R = 1; の型は double", "飾り（private・static・final）を飛ばした最初の単語が型。", 2, "nb"],
+[1, "Item a = new Item(); の new の直後の Item はコンストラクタの呼び出し", "前が new → 作る。後ろに変数名があれば型。", 5, "nb"],
+[1, "new C() では、親のコンストラクタが先に動く", "見えない super() で一番上の親まで上がり、上から順に動く。", 6, "nb"],
+[1, "A a = new B(); a.m(); で m が B にないときは、親の A の m が動く", "中身のクラスになければ親へ上がって探す。", 6, "nb"],
+[0, "A a = new B(); a.b(); は b が B にあればコンパイルできる", "呼べるかはリモコンの型（A）で決まる。A に b がなければエラー。", 6, "nb"],
+[0, "フィールド a.x は、中身のクラスの x が使われる", "フィールドはリモコンの型。メソッドだけが中身。", 6, "nb"],
+[0, "private メソッドは子クラスで上書きされる", "private は上書きされない。書いてあるクラスのものが動く。", 6, "nb"],
+[1, "名前だけの m() は this.m() と同じ", "private でなければ、中身のクラスの m が動く。", 6, "nb"],
+[1, "System.out.println(obj) は obj の toString() を自動で呼ぶ", "obj が null のときは \"null\" と表示（事故にならない）。", 2, "nb"],
+[0, "if の } に着いたら、呼んだ行へ戻る", "戻るのはメソッドの最後の }・return・例外のときだけ。", 4, "nb"],
+[1, "例外が起きると、合う catch まで途中の残りを飛ばして戻る", "呼んだ行の続きには戻らない。", 7, "nb"],
+[1, "try-with-resources は { } のあと、後に開いたものから close する", "その後に catch、最後に finally。", 7, "nb"],
+[0, "try-with-resources では finally のあとに close される", "close は catch・finally より前。", 7, "nb"],
+[0, "catch は親の例外から先に書く", "子が先。親が先だと下の catch に届かずエラー。", 7, "nb"],
+[0, "switch の -> は break がないと下の case に落ちる", "-> は1行だけで止まる。落ちるのは : のとき。", 3, "nb"],
+[1, "int の switch 式（値を返す switch）には default が必要", "すべての値に答えを返せるようにする。", 3, "nb"],
+[0, "switch (null) は default に入る", "NullPointerException になる。", 3, "nb"],
+[1, "interface を実装するメソッドは public でなければならない", "interface のメソッドは見えない public。狭くできない。", 6, "nb"],
+[0, "final と abstract は同じクラスに一緒に付けられる", "「子を作るな」と「子が必要」で矛盾。", 6, "nb"],
+[1, "abstract クラスに final メソッドを書ける", "メソッドの final は上書き禁止の意味なだけ。", 6, "nb"],
+[1, "sealed の子には final・sealed・non-sealed のどれかが必要", "さらに permits に名前があること。", 6, "nb"],
+[0, "import a.*; で a.b パッケージのクラスも使える", "* はすぐ下のクラスだけ。", 1, "nb"],
+[1, "java.lang のクラス（String・Integer）は import しなくてよい", "自動で読み込まれる。", 1, "nb"],
+[0, "java Hello.java を実行すると Hello.class ができる", "ソースファイルモードは .class を作らない。作るのは javac。", 1, "nb"],
+[1, "javac -d out … でコンパイルしたら、実行は java -cp out パッケージ.クラス", "-d で置いた場所を -cp で教える。", 1, "nb"],
+[1, "String[][] を for-each で回すと、取り出す型は String[]", "[] が1つ減る。", 4, "nb"],
+[0, "自作クラスの equals は、書かなくても中身を比べる", "書かないと Object の equals（== と同じ）。", 2, "nb"]
 ];
 
 /* なりきりCPU：コードを1行ずつ、自分がコンピュータになって動かす
@@ -12203,7 +13937,7 @@ const AUTO_LINES = {
 'd3-6-1':[14,1,9,10,5,15], 'd3-6-2':[6,8,4,10,13], 'd3-6-3':[0,0,0,0], 'd3-7-1':[6,9,9,11,17],
 'd3-7-2':[10,4,4,12,16,16], 'd3-7-3':[11,5,12,7,14,16,16]
 };
-for (const q of TRAPS.concat(HARD)) if (q.L) AUTO_LINES[q.id] = q.L;
+for (const q of TRAPS.concat(HARD, READ)) if (q.L) AUTO_LINES[q.id] = q.L;
 function walkFor(q){
   const code = q.code ? q.code.split('\n') : [], W = WALKS[q.id];
   let steps;
